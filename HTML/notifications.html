@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+  <style>
+    .notif-page-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: .75rem;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      position: relative;
+    }
+    .notif-page-item:hover {
+      border-color: rgba(91,79,207,0.4);
+      background: var(--surface2);
+    }
+    .notif-page-item.unread {
+      border-left: 3px solid var(--purple);
+      background: rgba(91,79,207,0.05);
+    }
+    .notif-page-item.unread:hover {
+      background: rgba(91,79,207,0.09);
+    }
+    .notif-icon-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .notif-icon-borrow  { background: rgba(91,79,207,0.15);  }
+    .notif-icon-overdue { background: rgba(224,112,112,0.15); }
+    .notif-icon-fine    { background: rgba(212,133,26,0.15);  }
+    .notif-icon-system  { background: rgba(109,184,122,0.15); }
+    .notif-icon-account { background: rgba(122,184,224,0.15); }
+    .notif-icon-due     { background: rgba(232,201,122,0.15); }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-title {
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: .25rem;
+      line-height: 1.4;
+    }
+    .notif-message {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .notif-time {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: .35rem;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .notif-unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--purple);
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .notif-unread-dot.hidden { visibility: hidden; }
+    .tab-row {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: .75rem;
+      flex-wrap: wrap;
+    }
+    .n-tab {
+      padding: .45rem 1.1rem;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .83rem;
+      font-weight: 500;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .n-tab:hover { color: var(--purple-pale); border-color: var(--purple); }
+    .n-tab.active {
+      background: var(--purple-dim);
+      color: var(--purple-pale);
+      border-color: var(--purple);
+      font-weight: 600;
+    }
+    .n-tab .tab-count {
+      background: var(--purple);
+      color: #fff;
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: .7rem;
+      font-weight: 700;
+    }
+    .notif-date-label {
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin: 1.25rem 0 .6rem;
+    }
+    .notif-date-label:first-child { margin-top: 0; }
+    .empty-notif {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+    .empty-notif .icon { font-size: 2.5rem; margin-bottom: .75rem; }
+    .empty-notif p { font-size: .88rem; }
+    .mark-all-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--purple-pale);
+      padding: .4rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem;
+      transition: all .2s;
+    }
+    .mark-all-btn:hover {
+      background: var(--purple-dim);
+      border-color: var(--purple);
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🚨</span> Admin Alerts</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>🔔 <span class="accent-text">Notifications</span></h1>
+      <p class="subtitle">Stay updated with all library activity.</p>
+    </div>
+    <div class="header-right">
+      <button class="mark-all-btn" onclick="markAllRead()">✓ Mark all read</button>
+      <div class="date-badge" id="currentDate" style="margin-left:.75rem"></div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="stats-row">
+    <div class="card" style="padding:.9rem 1.1rem">
+      <div class="card-glow"></div>
+      <h3 style="font-size:.78rem">Total</h3>
+      <p id="statTotal" style="font-size:1.6rem">—</p>
+      <div class="card-badge">🔔 All</div>
+    </div>
+    <div class="card" style="padding:.9rem 1.1rem">
+      <div class="card-glow"></div>
+      <h3 style="font-size:.78rem">Unread</h3>
+      <p id="statUnread" style="font-size:1.6rem;color:var(--purple-pale)">—</p>
+      <div class="card-badge">📬 Unread</div>
+    </div>
+    <div class="card" style="padding:.9rem 1.1rem">
+      <div class="card-glow"></div>
+      <h3 style="font-size:.78rem">Overdue Alerts</h3>
+      <p id="statOverdue" style="font-size:1.6rem;color:var(--danger)">—</p>
+      <div class="card-badge" style="background:rgba(224,112,112,.12);color:var(--danger)">⚠ Overdue</div>
+    </div>
+    <div class="card" style="padding:.9rem 1.1rem">
+      <div class="card-glow"></div>
+      <h3 style="font-size:.78rem">Fine Alerts</h3>
+      <p id="statFines" style="font-size:1.6rem;color:var(--accent)">—</p>
+      <div class="card-badge" style="background:rgba(212,133,26,.12);color:var(--accent)">💰 Fines</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-row">
+    <button class="n-tab active" onclick="switchTab('all', this)">
+      🔔 All <span class="tab-count" id="countAll">0</span>
+    </button>
+    <button class="n-tab" onclick="switchTab('borrow', this)">
+      📖 Borrows <span class="tab-count" id="countBorrow">0</span>
+    </button>
+    <button class="n-tab" onclick="switchTab('fine', this)">
+      💰 Fines <span class="tab-count" id="countFine">0</span>
+    </button>
+    <button class="n-tab" onclick="switchTab('system', this)">
+      ⚙️ System <span class="tab-count" id="countSystem">0</span>
+    </button>
+  </div>
+
+  <!-- NOTIFICATION LIST -->
+  <div id="notifList">
+    <div style="text-align:center;padding:2rem;color:var(--muted)">Loading…</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAuth();
+  setDateBadge();
+
+  let allNotifs  = [];
+  let currentTab = 'all';
+
+  // ── Type → icon + color + category ───────────────────────────────────────
+  function getNotifMeta(type) {
+    const map = {
+      BORROW:       { icon: '📖', cls: 'notif-icon-borrow',  cat: 'borrow' },
+      RETURN:       { icon: '🔄', cls: 'notif-icon-system',  cat: 'borrow' },
+      RENEW:        { icon: '♻️', cls: 'notif-icon-borrow',  cat: 'borrow' },
+      DUE_DATE:     { icon: '📅', cls: 'notif-icon-due',     cat: 'borrow' },
+      OVERDUE:      { icon: '⚠️', cls: 'notif-icon-overdue', cat: 'fine'   },
+      FINE:         { icon: '💰', cls: 'notif-icon-fine',    cat: 'fine'   },
+      FINE_PAID:    { icon: '✅', cls: 'notif-icon-system',  cat: 'fine'   },
+      RESERVATION:  { icon: '📌', cls: 'notif-icon-borrow',  cat: 'system' },
+      LOW_STOCK:    { icon: '📦', cls: 'notif-icon-fine',    cat: 'system' },
+      DAMAGED_BOOK: { icon: '🔧', cls: 'notif-icon-overdue', cat: 'system' },
+      ACCOUNT:      { icon: '👤', cls: 'notif-icon-account', cat: 'system' },
+      LOGIN:        { icon: '👋', cls: 'notif-icon-account', cat: 'system' },
+      APPROVAL:     { icon: '✅', cls: 'notif-icon-system',  cat: 'system' },
+      PLAN:         { icon: '⭐', cls: 'notif-icon-borrow',  cat: 'system' },
+      DAMAGED:      { icon: '🔧', cls: 'notif-icon-overdue', cat: 'system' },
+      GENERAL:      { icon: '🔔', cls: 'notif-icon-system',  cat: 'system' },
+    };
+    return map[type] || map['GENERAL'];
+  }
+
+  // ── Group notifications by date ───────────────────────────────────────────
+  function groupByDate(notifs) {
+    const groups    = {};
+    const today     = new Date(); today.setHours(0,0,0,0);
+    const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+    notifs.forEach(n => {
+      const d = new Date(n.createdAt || n.timestamp || Date.now());
+      d.setHours(0,0,0,0);
+      let label;
+      if (d.getTime() === today.getTime())          label = 'Today';
+      else if (d.getTime() === yesterday.getTime()) label = 'Yesterday';
+      else label = d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+      if (!groups[label]) groups[label] = [];
+      groups[label].push(n);
+    });
+    return groups;
+  }
+
+  // ── Render notification list ──────────────────────────────────────────────
+  function renderNotifs(notifs) {
+    const container = document.getElementById('notifList');
+    if (!notifs.length) {
+      container.innerHTML = `
+        <div class="empty-notif">
+          <div class="icon">🔔</div>
+          <p>No notifications here yet.</p>
+        </div>`;
+      return;
+    }
+    const groups = groupByDate(notifs);
+    let html = '';
+    Object.entries(groups).forEach(([label, items]) => {
+      html += `<div class="notif-date-label">${label}</div>`;
+      items.forEach(n => {
+        const meta = getNotifMeta(n.type);
+        const time = timeAgo(n.createdAt || n.timestamp);
+        html += `
+          <div class="notif-page-item ${n.read ? '' : 'unread'}"
+            onclick="markRead(${n.id}, this)">
+            <div class="notif-icon-circle ${meta.cls}">${meta.icon}</div>
+            <div class="notif-body">
+              <div class="notif-title">${n.title || 'Notification'}</div>
+              <div class="notif-message">${n.message || ''}</div>
+              <div class="notif-time">
+                🕐 ${time}
+                ${!n.read ? '<span style="color:var(--purple);font-weight:600">• New</span>' : ''}
+              </div>
+            </div>
+            <div class="notif-unread-dot ${n.read ? 'hidden' : ''}"></div>
+          </div>`;
+      });
+    });
+    container.innerHTML = html;
+  }
+
+  // ── Switch tab ────────────────────────────────────────────────────────────
+  function switchTab(tab, btn) {
+    currentTab = tab;
+    document.querySelectorAll('.n-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filtered = tab === 'all' ? allNotifs
+      : allNotifs.filter(n => getNotifMeta(n.type).cat === tab);
+    renderNotifs(filtered);
+  }
+
+  // ── Update tab counts ─────────────────────────────────────────────────────
+  function updateCounts(notifs) {
+    const unread  = notifs.filter(n => !n.read).length;
+    const borrows = notifs.filter(n =>
+      ['BORROW','RETURN','RENEW','DUE_DATE'].includes(n.type)).length;
+    const fines   = notifs.filter(n =>
+      ['OVERDUE','FINE','FINE_PAID'].includes(n.type)).length;
+    const system  = notifs.filter(n =>
+      ['RESERVATION','LOW_STOCK','DAMAGED_BOOK','ACCOUNT',
+       'LOGIN','APPROVAL','PLAN','DAMAGED','GENERAL'].includes(n.type)).length;
+    const overdue = notifs.filter(n => n.type === 'OVERDUE').length;
+
+    document.getElementById('statTotal').textContent   = notifs.length;
+    document.getElementById('statUnread').textContent  = unread;
+    document.getElementById('statOverdue').textContent = overdue;
+    document.getElementById('statFines').textContent   = fines;
+    document.getElementById('countAll').textContent    = notifs.length;
+    document.getElementById('countBorrow').textContent = borrows;
+    document.getElementById('countFine').textContent   = fines;
+    document.getElementById('countSystem').textContent = system;
+  }
+
+  // ── Load all notifications ────────────────────────────────────────────────
+  async function loadNotifs() {
+    try {
+      allNotifs = await apiGet('/api/notifications');
+
+      // Sort newest first
+      allNotifs.sort((a, b) =>
+        new Date(b.createdAt || b.timestamp || 0) -
+        new Date(a.createdAt || a.timestamp || 0));
+
+      updateCounts(allNotifs);
+      renderNotifs(allNotifs);
+
+      // ── FIX 1: Hide bell badge when notifications page is opened ──
+      const badge = document.getElementById('notifBadge');
+      if (badge) badge.style.display = 'none';
+
+      // ── FIX 2: Auto mark all as read when page is opened ──
+      try {
+        await apiPut('/api/notifications/read-all');
+        allNotifs.forEach(n => n.read = true);
+        updateCounts(allNotifs);
+      } catch(e) { /* silent */ }
+
+    } catch(e) {
+      document.getElementById('notifList').innerHTML =
+        `<div class="empty-notif">
+          <div class="icon">❌</div>
+          <p>Failed to load notifications. Is the server running?</p>
+        </div>`;
+    }
+  }
+
+  // ── Mark single notification read ─────────────────────────────────────────
+  async function markRead(id, el) {
+    try {
+      await apiPut(`/api/notifications/${id}/read`);
+      const n = allNotifs.find(x => x.id === id);
+      if (n) n.read = true;
+      el.classList.remove('unread');
+      el.querySelector('.notif-unread-dot').classList.add('hidden');
+      const timeEl = el.querySelector('.notif-time');
+      if (timeEl) {
+        timeEl.innerHTML = timeEl.innerHTML.replace(
+          '<span style="color:var(--purple);font-weight:600">• New</span>', '');
+      }
+      updateCounts(allNotifs);
+      // Hide badge
+      const badge = document.getElementById('notifBadge');
+      if (badge) badge.style.display = 'none';
+    } catch(e) { /* silent */ }
+  }
+
+  // ── Mark all read ─────────────────────────────────────────────────────────
+  async function markAllRead() {
+    try {
+      await apiPut('/api/notifications/read-all');
+      allNotifs.forEach(n => n.read = true);
+      updateCounts(allNotifs);
+      const activeTab = document.querySelector('.n-tab.active');
+      if (activeTab) activeTab.click();
+      // Hide badge
+      const badge = document.getElementById('notifBadge');
+      if (badge) badge.style.display = 'none';
+      showToast('All notifications marked as read.');
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadNotifs();
+</script>
+</body>
+</html>

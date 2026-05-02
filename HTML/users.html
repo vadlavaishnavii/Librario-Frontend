@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item active admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none">
+  <span class="nav-icon">🚨</span> Admin Alerts
+</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>User <span class="accent-text">Management</span></h1>
+      <p class="subtitle" id="userCountLabel">Loading users…</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="cards" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Total Users</h3>
+      <p id="countTotal">—</p>
+      <div class="card-badge">👤 All</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Members</h3>
+      <p id="countMembers">—</p>
+      <div class="card-badge">👥 Registered</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Staff</h3>
+      <p id="countStaff">—</p>
+      <div class="card-badge" style="background:rgba(122,184,224,.12);color:var(--info)">🧑‍💼 Admin+Lib</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Active</h3>
+      <p id="countActive" style="color:var(--success)">—</p>
+      <div class="card-badge" style="background:rgba(109,184,122,.12);color:var(--success)">✓ Active</div>
+    </div>
+  </div>
+
+  <!-- SEARCH + ROLE TABS -->
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap">
+    <input type="text" id="searchInput" placeholder="Search by name or email…"
+      oninput="filterUsers()"
+      style="flex:1;min-width:220px;padding:.55rem .9rem;background:var(--surface);
+      color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);
+      font-family:inherit;font-size:.875rem;outline:none;transition:border-color .2s"
+      onfocus="this.style.borderColor='var(--purple)'"
+      onblur="this.style.borderColor='var(--border)'">
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+      <button class="role-tab active" data-role="" onclick="setRoleTab(this)">All</button>
+      <button class="role-tab" data-role="ADMIN" onclick="setRoleTab(this)">Admin</button>
+      <button class="role-tab" data-role="LIBRARIAN" onclick="setRoleTab(this)">Librarian</button>
+      <button class="role-tab" data-role="MEMBER" onclick="setRoleTab(this)">Member</button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="userTable">
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- EDIT USER MODAL -->
+<div class="modal-overlay" id="editUserModal">
+  <div class="modal">
+    <h3>Edit User</h3>
+    <input type="hidden" id="editUserId">
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">FULL NAME</div>
+      <input type="text" id="editUserName" placeholder="Full name">
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">EMAIL</div>
+      <input type="email" id="editUserEmail" placeholder="Email" disabled
+        style="opacity:.5;cursor:not-allowed">
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">ROLE</div>
+      <select id="editUserRole">
+        <option value="MEMBER">Member</option>
+        <option value="LIBRARIAN">Librarian</option>
+        <option value="ADMIN">Admin</option>
+      </select>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveUser()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAdmin();
+  setDateBadge();
+
+  let allUsers = [];
+  let activeRoleTab = '';
+
+  async function loadUsers() {
+    try {
+      allUsers = await apiGet('/api/users');
+
+      const total   = allUsers.length;
+      const members = allUsers.filter(u => u.role === 'MEMBER').length;
+      const staff   = allUsers.filter(u => u.role === 'ADMIN' || u.role === 'LIBRARIAN').length;
+      const active  = allUsers.filter(u => u.active !== false).length;
+
+      document.getElementById('countTotal').textContent   = total;
+      document.getElementById('countMembers').textContent = members;
+      document.getElementById('countStaff').textContent   = staff;
+      document.getElementById('countActive').textContent  = active;
+      document.getElementById('userCountLabel').textContent =
+        `${total} users · ${members} members · ${staff} staff`;
+
+      renderUsers(allUsers);
+    } catch(e) {
+      document.getElementById('userTable').innerHTML =
+        `<tr><td colspan="5" style="text-align:center;color:var(--danger)">Failed to load users.</td></tr>`;
+    }
+  }
+
+  function renderUsers(users) {
+    const tb = document.getElementById('userTable');
+    const me = getUser();
+    if (!users.length) {
+      tb.innerHTML = `<tr><td colspan="5"><div class="empty-state">
+        <div class="icon">👤</div><p>No users found.</p>
+      </div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = users.map(u => {
+      const roleClass = u.role === 'ADMIN' ? 'role-admin'
+        : u.role === 'LIBRARIAN' ? 'role-librarian' : 'role-member';
+      const isMe = u.id === me.id;
+      const initial = (u.name || '?').charAt(0).toUpperCase();
+
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <div style="width:34px;height:34px;border-radius:50%;
+              background:var(--purple-dim);border:1px solid rgba(91,79,207,0.3);
+              display:flex;align-items:center;justify-content:center;
+              font-weight:700;font-size:.85rem;color:var(--purple-pale);flex-shrink:0">
+              ${initial}
+            </div>
+            <div>
+              <div style="font-weight:600;color:var(--text);font-size:.88rem">
+                ${u.name || '—'}
+                ${isMe ? `<span style="font-size:.65rem;color:var(--muted);
+                  margin-left:.4rem;font-weight:400">YOU</span>` : ''}
+              </div>
+              <div style="font-size:.75rem;color:var(--muted)">${u.email || '—'}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="sidebar-user-role-badge ${roleClass}">${u.role}</span></td>
+        <td>
+          <span class="badge ${u.active !== false ? 'badge-green' : 'badge-red'}">
+            ${u.active !== false ? 'ACTIVE' : 'INACTIVE'}
+          </span>
+        </td>
+        <td style="color:var(--muted);font-size:.82rem">
+          ${u.createdAt ? formatDate(u.createdAt) : '—'}
+        </td>
+        <td>
+          <button class="edit-btn" onclick="openEditModal(${u.id})">Edit</button>
+          ${!isMe ? `
+            <button class="edit-btn" style="margin-left:.4rem;
+              background:rgba(232,201,122,.1);color:var(--accent);
+              border-color:rgba(232,201,122,.25)"
+              onclick="toggleUser(${u.id})">
+              ${u.active !== false ? 'Disable' : 'Enable'}
+            </button>
+            <button class="delete-btn" onclick="deleteUser(${u.id})">Delete</button>
+          ` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterUsers() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    renderUsers(allUsers.filter(u =>
+      (!activeRoleTab || u.role === activeRoleTab) &&
+      (!q || (u.name||'').toLowerCase().includes(q) ||
+             (u.email||'').toLowerCase().includes(q))
+    ));
+  }
+
+  function setRoleTab(btn) {
+    document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeRoleTab = btn.dataset.role;
+    filterUsers();
+  }
+
+  function openEditModal(id) {
+    const u = allUsers.find(x => x.id === id);
+    if (!u) return;
+    document.getElementById('editUserId').value    = id;
+    document.getElementById('editUserName').value  = u.name  || '';
+    document.getElementById('editUserEmail').value = u.email || '';
+    document.getElementById('editUserRole').value  = u.role  || 'MEMBER';
+    document.getElementById('editUserModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editUserModal').classList.remove('open');
+  }
+
+  async function saveUser() {
+    const id   = document.getElementById('editUserId').value;
+    const name = document.getElementById('editUserName').value.trim();
+    const role = document.getElementById('editUserRole').value;
+    try {
+      await apiPut(`/api/users/${id}`, { name, role });
+      showToast('User updated successfully!');
+      closeModal();
+      loadUsers();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function toggleUser(id) {
+    try {
+      await apiPut(`/api/users/${id}/toggle`);
+      showToast('User status updated.');
+      loadUsers();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function deleteUser(id) {
+    if (!confirm('Permanently delete this user? This cannot be undone.')) return;
+    try {
+      await apiDelete(`/api/users/${id}`);
+      showToast('User deleted.');
+      loadUsers();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadUsers();
+</script>
+
+<style>
+  .role-tab {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .82rem;
+    font-weight: 500;
+    transition: all .2s;
+  }
+  .role-tab:hover { border-color: var(--purple); color: var(--purple-pale); }
+  .role-tab.active {
+    background: var(--purple-dim);
+    color: var(--purple-pale);
+    border-color: var(--purple);
+  }
+</style>
+
+</body>
+</html>

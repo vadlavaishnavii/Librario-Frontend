@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Issued Books — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+  <style>
+    /* ═══════════════════════════════════════════
+       Issued Books page — UI theme overrides
+       Layered on top of dashboard.css
+       ═══════════════════════════════════════════ */
+
+    /* Book SVG logo */
+    .logo-icon-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background: #c9a96e;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .logo-icon-box svg { width: 20px; height: 20px; }
+
+    /* Header */
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .accent-text { color: #c9a96e; }
+
+    /* Issue Book button */
+    .add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #c9a96e;
+      color: #1a1610;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      margin-bottom: 20px;
+      letter-spacing: 0.3px;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .add-btn:hover  { background: #e8c98a; transform: translateY(-1px); }
+    .add-btn:active { transform: scale(0.98); }
+
+    /* Search bar */
+    .search-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .search-input-wrap { position: relative; flex: 1; }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+    }
+    .search-bar select {
+      padding: 10px 16px;
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      min-width: 148px;
+      cursor: pointer;
+    }
+
+    /* Table */
+    .table-wrap { border-radius: 12px; overflow: hidden; }
+
+    thead th {
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      font-weight: 500;
+      padding: 14px 18px;
+      white-space: nowrap;
+      color: #c9a96e;
+    }
+    tbody td {
+      padding: 13px 18px;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    tbody tr.overdue td { background: rgba(192,57,43,0.05); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .badge-gold  { background: rgba(201,169,110,0.15); color: #c9a96e; border: 1px solid rgba(201,169,110,0.3); }
+    .badge-green { background: rgba(39,174,96,0.12);   color: #27ae60; border: 1px solid rgba(39,174,96,0.25); }
+    .badge-red   { background: rgba(192,57,43,0.12);   color: #e74c3c; border: 1px solid rgba(192,57,43,0.25); }
+    .badge-blue  { background: rgba(41,128,185,0.12);  color: #3498db; border: 1px solid rgba(41,128,185,0.25); }
+
+    /* Action buttons */
+    .return-btn, .edit-btn, .borrow-btn {
+      padding: 5px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .return-btn { background: rgba(39,174,96,0.12);   color: #27ae60; border-color: rgba(39,174,96,0.25); }
+    .return-btn:hover { background: rgba(39,174,96,0.22); }
+    .edit-btn   { background: rgba(201,169,110,0.12); color: #c9a96e; border-color: rgba(201,169,110,0.25); }
+    .edit-btn:hover   { background: rgba(201,169,110,0.22); }
+    .borrow-btn { background: rgba(41,128,185,0.12);  color: #3498db; border-color: rgba(41,128,185,0.25); }
+    .borrow-btn:hover { background: rgba(41,128,185,0.22); }
+
+    /* Modal overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      border-radius: 14px;
+      padding: 30px 32px;
+      width: 420px;
+      max-width: 94vw;
+    }
+
+    /* Modal header with book icon */
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .modal-book-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(201,169,110,0.12);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-book-icon svg { width: 22px; height: 22px; }
+    .modal h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .modal-sub { font-size: 12px; margin-top: 3px; opacity: 0.55; }
+
+    /* Modal fields */
+    .modal-field { margin-bottom: 16px; }
+    .modal-field label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      opacity: 0.65;
+    }
+    .modal-field input,
+    .modal input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .modal-hint { font-size: 11.5px; opacity: 0.5; margin-bottom: 22px; line-height: 1.5; }
+
+    .modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+
+    .btn-secondary {
+      padding: 10px 20px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn-primary {
+      padding: 10px 22px;
+      background: #c9a96e;
+      border: none;
+      border-radius: 7px;
+      color: #1a1610;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .btn-primary:hover  { background: #e8c98a; }
+    .btn-primary:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">
+      <svg viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 18.5A2.5 2.5 0 016.5 16H19"/>
+        <path d="M6.5 2H19v18H6.5A2.5 2.5 0 014 18.5v-14A2.5 2.5 0 016.5 2z"/>
+        <line x1="9" y1="7" x2="15" y2="7"/>
+        <line x1="9" y1="10" x2="13" y2="10"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🚨</span> Admin Alerts</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item active librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>Issued <span class="accent-text">Books</span></h1>
+      <p class="subtitle">Track all borrowed books, due dates, and overdue fines.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <div id="librarianControls" style="display:none">
+    <button class="add-btn" onclick="openIssueModal()">+ Issue Book</button>
+  </div>
+
+  <div class="search-bar">
+    <div class="search-input-wrap">
+      <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <circle cx="8.5" cy="8.5" r="5.5"/><path d="M15 15l-3-3"/>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Search by book or member…" oninput="filterRecords()">
+    </div>
+    <select id="filterStatus" onchange="filterRecords()">
+      <option value="">All Records</option>
+      <option value="BORROWED">Borrowed</option>
+      <option value="RETURNED">Returned</option>
+      <option value="OVERDUE">Overdue</option>
+      <option value="RENEWED">Renewed</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Book Title</th><th>Member</th><th>Issued On</th>
+          <th>Due Date</th><th>Status</th><th>Fine</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="issuedTable">
+        <tr><td colspan="7" style="text-align:center;padding:2rem">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Issue Modal -->
+<div class="modal-overlay" id="issueModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-book-icon">
+        <svg viewBox="0 0 22 22" fill="none" stroke="#c9a96e" stroke-width="1.8" stroke-linecap="round">
+          <path d="M4 18.5A2.5 2.5 0 016.5 16H19"/>
+          <path d="M6.5 2H19v18H6.5A2.5 2.5 0 014 18.5v-14A2.5 2.5 0 016.5 2z"/>
+        </svg>
+      </div>
+      <div>
+        <h3>Issue Book</h3>
+        <p class="modal-sub">Enter member and book details below</p>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Member's User ID</label>
+      <input type="number" id="issueUserId" placeholder="e.g. 1042">
+    </div>
+    <div class="modal-field">
+      <label>Book ID</label>
+      <input type="number" id="issueBookId" placeholder="e.g. 207">
+    </div>
+    <p class="modal-hint">Tip: Find IDs in the Books and Members tabs.</p>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeModal('issueModal')">Cancel</button>
+      <button class="btn-primary" onclick="issueBook()">Issue Book</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireLibrarian();
+  setDateBadge();
+
+  let allRecords = [];
+  if (isLibrarian()) document.getElementById('librarianControls').style.display = 'block';
+
+  async function loadRecords() {
+    try {
+      allRecords = await apiGet('/api/borrow');
+      renderRecords(allRecords);
+    } catch(e) {
+      document.getElementById('issuedTable').innerHTML =
+        `<tr><td colspan="7" style="text-align:center;color:var(--danger)">Failed to load records.</td></tr>`;
+    }
+  }
+
+  function renderRecords(records) {
+    const tb = document.getElementById('issuedTable');
+    if (!records.length) {
+      tb.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">🔄</div><p>No records found.</p></div></td></tr>`;
+      return;
+    }
+    const now = new Date();
+    tb.innerHTML = records.map(r => {
+      const isOverdue = r.status === 'BORROWED' && new Date(r.dueDate) < now;
+      const statusClass = isOverdue ? 'badge-red'
+        : r.status === 'RETURNED' ? 'badge-green'
+        : r.status === 'OVERDUE'  ? 'badge-red'
+        : r.status === 'RENEWED'  ? 'badge-blue' : 'badge-gold';
+      const displayStatus = isOverdue ? 'OVERDUE' : r.status;
+      const fine = r.fine > 0 ? `<span class="badge badge-red">₹${r.fine.toFixed(2)}</span>` : '—';
+      return `<tr class="${isOverdue ? 'overdue' : ''}">
+        <td><strong>${r.bookTitle || '—'}</strong></td>
+        <td>${r.memberName || '—'}</td>
+        <td>${formatDate(r.borrowedAt)}</td>
+        <td>${formatDate(r.dueDate)}</td>
+        <td><span class="badge ${statusClass}">${displayStatus}</span></td>
+        <td>${fine}</td>
+        <td>
+          ${r.status === 'BORROWED' || r.status === 'RENEWED' ? `
+            <button class="return-btn" onclick="returnBook(${r.id})">Return</button>
+            <button class="edit-btn" onclick="renewBook(${r.id})" style="margin-left:0.4rem">Renew</button>
+          ` : ''}
+          ${r.fine > 0 && !r.finePaid ? `
+            <button class="borrow-btn" onclick="payFine(${r.id})" style="margin-left:0.4rem">Pay Fine</button>
+          ` : ''}
+          ${r.finePaid ? `<span class="badge badge-green" style="margin-left:0.4rem">Paid</span>` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterRecords() {
+    const q      = document.getElementById('searchInput').value.toLowerCase();
+    const status = document.getElementById('filterStatus').value;
+    const now    = new Date();
+    renderRecords(allRecords.filter(r => {
+      const isOverdue     = r.status === 'BORROWED' && new Date(r.dueDate) < now;
+      const displayStatus = isOverdue ? 'OVERDUE' : r.status;
+      return (!q || (r.bookTitle||'').toLowerCase().includes(q) || (r.memberName||'').toLowerCase().includes(q))
+          && (!status || displayStatus === status);
+    }));
+  }
+
+  function openIssueModal() {
+    document.getElementById('issueUserId').value = '';
+    document.getElementById('issueBookId').value = '';
+    document.getElementById('issueModal').classList.add('open');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  async function issueBook() {
+    const memberId = parseInt(document.getElementById('issueUserId').value);
+    const bookId   = parseInt(document.getElementById('issueBookId').value);
+    if (!memberId || !bookId) { showToast('Enter both User ID and Book ID.', 'error'); return; }
+    try {
+      await apiPost('/api/borrow', { memberId, bookId });
+      showToast('Book issued successfully!');
+      closeModal('issueModal');
+      loadRecords();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function returnBook(id) {
+    if (!confirm('Mark this book as returned?')) return;
+    try { await apiPut(`/api/borrow/${id}/return`); showToast('Book returned!'); loadRecords(); }
+    catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function renewBook(id) {
+    try { await apiPut(`/api/borrow/${id}/renew`); showToast('Book renewed!'); loadRecords(); }
+    catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function payFine(id) {
+    if (!confirm('Mark fine as paid?')) return;
+    try { await apiPut(`/api/borrow/${id}/pay-fine`); showToast('Fine marked as paid.'); loadRecords(); }
+    catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadRecords();
+</script>
+</body>
+</html>

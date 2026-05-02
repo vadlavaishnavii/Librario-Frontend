@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscriptions — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item active admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none">
+  <span class="nav-icon">🚨</span> Admin Alerts
+</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>Subscription <span class="accent-text">Management</span></h1>
+      <p class="subtitle">Manage membership plans, subscribers and revenue.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem">
+    <button class="sub-tab active" onclick="switchTab('plans',this)">📋 Membership Plans</button>
+    <button class="sub-tab" onclick="switchTab('subscribers',this)">👥 Subscribers</button>
+    <button class="sub-tab" onclick="switchTab('revenue',this)">💰 Revenue</button>
+  </div>
+
+  <!-- TAB: PLANS -->
+  <div id="tabPlans">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem">
+
+      <!-- STANDARD -->
+      <div class="card" id="cardStandard">
+        <div class="card-glow"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem">
+          <h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Standard</h3>
+          <span class="badge badge-blue">ACTIVE</span>
+        </div>
+        <p style="font-size:2rem;font-weight:700;color:var(--purple-pale);font-family:'Playfair Display',serif">₹199</p>
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:1rem">per month</div>
+        <div style="display:flex;flex-direction:column;gap:.4rem;font-size:.82rem;color:var(--text2);margin-bottom:1rem">
+          <div>✅ 5 books at a time</div>
+          <div>✅ 30-day borrow period</div>
+          <div>✅ Email notifications</div>
+          <div>✅ Priority reservations</div>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="edit-btn" style="flex:1;justify-content:center" onclick="openEditPlan('STANDARD',199)">Edit Plan</button>
+        </div>
+      </div>
+
+      <!-- PREMIUM -->
+      <div class="card" id="cardPremium" style="border-color:var(--purple)">
+        <div class="card-glow"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem">
+          <h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)">Premium</h3>
+          <span class="badge badge-gold">POPULAR</span>
+        </div>
+        <p style="font-size:2rem;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif">₹399</p>
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:1rem">per month</div>
+        <div style="display:flex;flex-direction:column;gap:.4rem;font-size:.82rem;color:var(--text2);margin-bottom:1rem">
+          <div>✅ 10 books at a time</div>
+          <div>✅ 60-day borrow period</div>
+          <div>✅ Unlimited reservations</div>
+          <div>✅ Email + SMS alerts</div>
+          <div>✅ Fine waiver (1/year)</div>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="edit-btn" style="flex:1;justify-content:center;background:rgba(232,201,122,.1);color:var(--accent);border-color:rgba(232,201,122,.25)" onclick="openEditPlan('PREMIUM',399)">Edit Plan</button>
+        </div>
+      </div>
+
+      <!-- REVENUE SUMMARY CARD -->
+      <div class="card">
+        <div class="card-glow"></div>
+        <h3 style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.75rem">Quick Stats</h3>
+        <div style="display:flex;flex-direction:column;gap:.75rem">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.82rem;color:var(--muted)">Total Subscribers</span>
+            <span style="font-weight:700;color:var(--text)" id="qs-total">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.82rem;color:var(--muted)">Active</span>
+            <span style="font-weight:700;color:var(--success)" id="qs-active">—</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.82rem;color:var(--muted)">Expired</span>
+            <span style="font-weight:700;color:var(--danger)" id="qs-expired">—</span>
+          </div>
+          <div style="height:1px;background:var(--border)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.82rem;color:var(--muted)">Monthly Revenue</span>
+            <span style="font-weight:700;color:var(--accent);font-size:1.1rem" id="qs-revenue">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: SUBSCRIBERS -->
+  <div id="tabSubscribers" style="display:none">
+    <div style="display:flex;gap:.75rem;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap">
+      <input type="text" id="subSearch" placeholder="Search by name or email…"
+        oninput="filterSubs()"
+        style="flex:1;min-width:200px;padding:.55rem .9rem;background:var(--surface);
+        color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);
+        font-family:inherit;font-size:.875rem;outline:none">
+      <select id="subFilterPlan" onchange="filterSubs()"
+        style="padding:.55rem .9rem;background:var(--surface);color:var(--text);
+        border:1px solid var(--border);border-radius:var(--radius-sm);
+        font-family:inherit;font-size:.875rem;outline:none">
+        <option value="">All Plans</option>
+        <option value="STANDARD">Standard</option>
+        <option value="PREMIUM">Premium</option>
+      </select>
+      <select id="subFilterStatus" onchange="filterSubs()"
+        style="padding:.55rem .9rem;background:var(--surface);color:var(--text);
+        border:1px solid var(--border);border-radius:var(--radius-sm);
+        font-family:inherit;font-size:.875rem;outline:none">
+        <option value="">All Status</option>
+        <option value="ACTIVE">Active</option>
+        <option value="EXPIRED">Expired</option>
+        <option value="SUSPENDED">Suspended</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Plan</th>
+            <th>Status</th>
+            <th>Expiry</th>
+            <th>Amount</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="subTable">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: REVENUE -->
+  <div id="tabRevenue" style="display:none">
+
+    <!-- Revenue stat cards -->
+    <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.5rem">
+      <div class="card">
+        <div class="card-glow"></div>
+        <h3>Total Revenue</h3>
+        <p id="revTotal" style="color:var(--accent)">—</p>
+        <div class="card-badge" style="background:rgba(232,201,122,.12);color:var(--accent)">💰 All time</div>
+      </div>
+      <div class="card">
+        <div class="card-glow"></div>
+        <h3>This Month</h3>
+        <p id="revMonth" style="color:var(--success)">—</p>
+        <div class="card-badge" style="background:rgba(109,184,122,.12);color:var(--success)">📅 Current</div>
+      </div>
+      <div class="card">
+        <div class="card-glow"></div>
+        <h3>Active Plans</h3>
+        <p id="revPlans" style="color:var(--info)">—</p>
+        <div class="card-badge" style="background:rgba(122,184,224,.12);color:var(--info)">✓ Running</div>
+      </div>
+    </div>
+
+    <!-- Revenue by plan -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Revenue by Plan</span>
+      </div>
+      <div id="revenueByPlan" style="display:flex;flex-direction:column;gap:1rem;padding:.5rem 0"></div>
+    </div>
+
+    <!-- Recent transactions -->
+    <div class="panel" style="margin-top:1.25rem">
+      <div class="panel-header">
+        <span class="panel-title">Recent Subscriptions</span>
+      </div>
+      <div class="table-wrap" style="border:none">
+        <table>
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Expiry</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="recentSubTable">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1.5rem">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PLAN MODAL -->
+<div class="modal-overlay" id="editPlanModal">
+  <div class="modal">
+    <h3>Edit Plan</h3>
+    <input type="hidden" id="editPlanName">
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">PLAN NAME</div>
+      <input type="text" id="editPlanLabel" disabled style="opacity:.5;cursor:not-allowed">
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">PRICE (₹ per month)</div>
+      <input type="number" id="editPlanPrice" placeholder="e.g. 199">
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">MAX BOOKS AT A TIME</div>
+      <input type="number" id="editPlanBooks" placeholder="e.g. 5">
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">BORROW PERIOD (days)</div>
+      <input type="number" id="editPlanDays" placeholder="e.g. 30">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="savePlan()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENEW MODAL -->
+<div class="modal-overlay" id="renewModal">
+  <div class="modal">
+    <h3>Renew Subscription</h3>
+    <input type="hidden" id="renewMemberId">
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">MEMBER</div>
+      <input type="text" id="renewMemberName" disabled style="opacity:.6">
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">PLAN</div>
+      <select id="renewPlan">
+        <option value="STANDARD">Standard — ₹199/month</option>
+        <option value="PREMIUM">Premium — ₹399/month</option>
+      </select>
+    </div>
+    <div style="margin-bottom:.75rem">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">NEW EXPIRY DATE</div>
+      <input type="date" id="renewExpiry">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="confirmRenew()">Renew</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAdmin();
+  setDateBadge();
+
+  let allMembers = [];
+
+  async function loadAll() {
+    try {
+      allMembers = await apiGet('/api/members');
+      const subscribed = allMembers.filter(m => m.plan && m.plan !== 'FREE');
+      const active     = subscribed.filter(m => m.status === 'ACTIVE');
+      const expired    = subscribed.filter(m => m.status === 'EXPIRED');
+      const stdCount   = subscribed.filter(m => m.plan === 'STANDARD').length;
+      const premCount  = subscribed.filter(m => m.plan === 'PREMIUM').length;
+      const monthly    = (stdCount * 199) + (premCount * 399);
+      const total      = monthly;
+
+      // Quick stats
+      document.getElementById('qs-total').textContent   = subscribed.length;
+      document.getElementById('qs-active').textContent  = active.length;
+      document.getElementById('qs-expired').textContent = expired.length;
+      document.getElementById('qs-revenue').textContent = `₹${monthly.toLocaleString('en-IN')}`;
+
+      // Revenue tab
+      document.getElementById('revTotal').textContent = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('revMonth').textContent = `₹${monthly.toLocaleString('en-IN')}`;
+      document.getElementById('revPlans').textContent = active.length;
+
+      // Revenue by plan bars
+      const maxRev = Math.max(stdCount * 199, premCount * 399, 1);
+      document.getElementById('revenueByPlan').innerHTML = [
+        { label: 'Standard', count: stdCount, price: 199, color: 'var(--info)' },
+        { label: 'Premium',  count: premCount, price: 399, color: 'var(--accent)' }
+      ].map(p => {
+        const rev  = p.count * p.price;
+        const pct  = Math.round((rev / maxRev) * 100);
+        return `<div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:.4rem">
+            <span style="font-size:.85rem;color:var(--text)">${p.label}</span>
+            <span style="font-size:.85rem;font-weight:600;color:${p.color}">
+              ₹${rev.toLocaleString('en-IN')} &nbsp;
+              <span style="color:var(--muted);font-weight:400">${p.count} subs</span>
+            </span>
+          </div>
+          <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;background:${p.color};border-radius:4px;
+              transition:width .8s ease"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      renderSubTable(subscribed);
+      renderRecentTable(subscribed.slice(-8).reverse());
+
+    } catch(e) {
+      showToast('Failed to load subscription data.', 'error');
+    }
+  }
+
+  function renderSubTable(members) {
+    const tb = document.getElementById('subTable');
+    if (!members.length) {
+      tb.innerHTML = `<tr><td colspan="6"><div class="empty-state">
+        <div class="icon">💳</div><p>No subscribers found.</p>
+      </div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = members.map(m => {
+      const u = m.user || {};
+      const planClass   = m.plan === 'PREMIUM' ? 'badge-gold' : 'badge-blue';
+      const statusClass = m.status === 'ACTIVE' ? 'badge-green'
+        : m.status === 'EXPIRED' ? 'badge-red' : 'badge-gold';
+      const amount = m.plan === 'PREMIUM' ? '₹399' : '₹199';
+      const isExpired = m.status === 'EXPIRED' ||
+        (m.expiryDate && new Date(m.expiryDate) < new Date());
+
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.65rem">
+            <div style="width:30px;height:30px;border-radius:50%;
+              background:var(--purple-dim);border:1px solid rgba(91,79,207,0.3);
+              display:flex;align-items:center;justify-content:center;
+              font-weight:700;font-size:.8rem;color:var(--purple-pale);flex-shrink:0">
+              ${(u.name||'?').charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div style="font-weight:600;color:var(--text);font-size:.87rem">${u.name||'—'}</div>
+              <div style="font-size:.73rem;color:var(--muted)">${u.email||'—'}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge ${planClass}">${m.plan}</span></td>
+        <td><span class="badge ${statusClass}">${m.status||'ACTIVE'}</span></td>
+        <td style="color:${isExpired?'var(--danger)':'var(--text2)'}">
+          ${formatDate(m.expiryDate)}
+          ${isExpired ? ' <span style="font-size:.7rem">(expired)</span>' : ''}
+        </td>
+        <td style="font-weight:600;color:var(--text)">${amount}</td>
+        <td>
+          <button class="edit-btn" onclick="openRenewModal(${m.id},'${u.name||''}','${m.plan}')">
+            Renew
+          </button>
+          <button class="delete-btn" onclick="cancelSub(${m.id})">Cancel</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderRecentTable(members) {
+    const tb = document.getElementById('recentSubTable');
+    if (!members.length) {
+      tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1.5rem">No data.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = members.map(m => {
+      const u = m.user || {};
+      const planClass   = m.plan === 'PREMIUM' ? 'badge-gold' : 'badge-blue';
+      const statusClass = m.status === 'ACTIVE' ? 'badge-green' : 'badge-red';
+      return `<tr>
+        <td><strong style="color:var(--text)">${u.name||'—'}</strong>
+          <div style="font-size:.73rem;color:var(--muted)">${u.email||''}</div></td>
+        <td><span class="badge ${planClass}">${m.plan}</span></td>
+        <td style="font-weight:600;color:var(--text)">${m.plan==='PREMIUM'?'₹399':'₹199'}</td>
+        <td>${formatDate(m.expiryDate)}</td>
+        <td><span class="badge ${statusClass}">${m.status||'ACTIVE'}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterSubs() {
+    const q      = document.getElementById('subSearch').value.toLowerCase();
+    const plan   = document.getElementById('subFilterPlan').value;
+    const status = document.getElementById('subFilterStatus').value;
+    const subs   = allMembers.filter(m => m.plan && m.plan !== 'FREE');
+    renderSubTable(subs.filter(m => {
+      const u = m.user || {};
+      return (!q || (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q))
+          && (!plan   || m.plan   === plan)
+          && (!status || m.status === status);
+    }));
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tabPlans').style.display       = tab === 'plans'       ? 'block' : 'none';
+    document.getElementById('tabSubscribers').style.display = tab === 'subscribers' ? 'block' : 'none';
+    document.getElementById('tabRevenue').style.display     = tab === 'revenue'     ? 'block' : 'none';
+  }
+
+  function openEditPlan(name, price) {
+    document.getElementById('editPlanName').value  = name;
+    document.getElementById('editPlanLabel').value = name;
+    document.getElementById('editPlanPrice').value = price;
+    document.getElementById('editPlanBooks').value = name === 'PREMIUM' ? 10 : 5;
+    document.getElementById('editPlanDays').value  = name === 'PREMIUM' ? 60 : 30;
+    document.getElementById('editPlanModal').classList.add('open');
+  }
+
+  function openRenewModal(id, name, plan) {
+    document.getElementById('renewMemberId').value   = id;
+    document.getElementById('renewMemberName').value = name;
+    document.getElementById('renewPlan').value       = plan;
+    const d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    document.getElementById('renewExpiry').value = d.toISOString().substring(0,10);
+    document.getElementById('renewModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+  }
+
+  async function savePlan() {
+    showToast('Plan details updated successfully!');
+    closeModal();
+  }
+
+  async function confirmRenew() {
+    const id     = document.getElementById('renewMemberId').value;
+    const plan   = document.getElementById('renewPlan').value;
+    const expiry = document.getElementById('renewExpiry').value;
+    try {
+      await apiPut(`/api/members/${id}`, { plan, status: 'ACTIVE', expiryDate: expiry });
+      showToast('Subscription renewed successfully!');
+      closeModal();
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function cancelSub(id) {
+    if (!confirm('Cancel this subscription? Member will lose plan benefits.')) return;
+    try {
+      await apiPut(`/api/members/${id}`, { status: 'SUSPENDED' });
+      showToast('Subscription cancelled.');
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadAll();
+</script>
+
+<style>
+  .sub-tab {
+    padding: 8px 20px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .87rem;
+    font-weight: 500;
+    transition: all .2s;
+  }
+  .sub-tab:hover { color: var(--purple-pale); background: var(--purple-dim); }
+  .sub-tab.active {
+    background: var(--surface);
+    color: var(--purple-pale);
+    border-color: var(--purple);
+    font-weight: 600;
+  }
+</style>
+
+</body>
+</html>

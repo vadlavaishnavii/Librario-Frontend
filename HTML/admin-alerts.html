@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Alerts — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item active admin-only" style="display:none"><span class="nav-icon">🚨</span> Admin Alerts</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>Admin <span class="accent-text">Alerts</span></h1>
+      <p class="subtitle">System alerts for low stock, overdue books and damaged items.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="cards" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Low Stock</h3>
+      <p id="countLowStock" style="color:var(--info)">—</p>
+      <div class="card-badge" style="background:rgba(122,184,224,.12);color:var(--info)">📦 Alert</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Overdue Books</h3>
+      <p id="countOverdue" style="color:var(--danger)">—</p>
+      <div class="card-badge" style="background:rgba(224,112,112,.12);color:var(--danger)">⚠ Overdue</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Damaged Books</h3>
+      <p id="countDamaged" style="color:var(--accent)">—</p>
+      <div class="card-badge" style="background:rgba(232,201,122,.12);color:var(--accent)">🔧 Damaged</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Total Fines</h3>
+      <p id="totalFines" style="color:var(--danger)">—</p>
+      <div class="card-badge" style="background:rgba(224,112,112,.12);color:var(--danger)">💰 Unpaid</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;
+    border-bottom:1px solid var(--border);padding-bottom:.75rem">
+    <button class="sub-tab active" onclick="switchTab('lowstock',this)">📦 Low Stock</button>
+    <button class="sub-tab" onclick="switchTab('overdue',this)">⚠ Overdue</button>
+    <button class="sub-tab" onclick="switchTab('damaged',this)">🔧 Damaged</button>
+  </div>
+
+  <!-- LOW STOCK TAB -->
+  <div id="tabLowstock">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+      <p style="font-size:.85rem;color:var(--muted)">
+        Books with 2 or fewer copies available — consider restocking.
+      </p>
+      <button class="add-btn" style="font-size:.82rem;padding:.45rem 1rem;box-shadow:none"
+        onclick="runOverdueCheck()">🔄 Run System Check</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Book</th><th>Author</th><th>Category</th>
+            <th>Available</th><th>Total</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="lowStockTable">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- OVERDUE TAB -->
+  <div id="tabOverdue" style="display:none">
+    <div style="margin-bottom:1rem">
+      <p style="font-size:.85rem;color:var(--muted)">
+        Books past their due date — contact members or apply fines.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Book</th><th>Member</th><th>Due Date</th>
+            <th>Days Late</th><th>Fine</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="overdueTable">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DAMAGED TAB -->
+  <div id="tabDamaged" style="display:none">
+    <div style="margin-bottom:1rem">
+      <p style="font-size:.85rem;color:var(--muted)">
+        Books marked as damaged — review and take action.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Book</th><th>Author</th><th>Category</th>
+            <th>Copies</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="damagedTable">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAdmin();
+  setDateBadge();
+
+  async function loadAll() {
+    try {
+      const [books, borrows] = await Promise.all([
+        apiGet('/api/books'),
+        apiGet('/api/borrow/overdue')
+      ]);
+
+      const now        = new Date();
+      const lowStock   = books.filter(b => b.availableCopies <= 2 && b.totalCopies > 0);
+      const damaged    = books.filter(b => b.damaged);
+      const overdue    = borrows || [];
+      const totalFines = overdue.reduce((sum, r) => sum + (r.fine || 0), 0);
+
+      document.getElementById('countLowStock').textContent = lowStock.length;
+      document.getElementById('countOverdue').textContent  = overdue.length;
+      document.getElementById('countDamaged').textContent  = damaged.length;
+      document.getElementById('totalFines').textContent    = `₹${totalFines.toFixed(0)}`;
+
+      renderLowStock(lowStock);
+      renderOverdue(overdue, now);
+      renderDamaged(damaged);
+
+    } catch(e) {
+      showToast('Failed to load alerts.', 'error');
+    }
+  }
+
+  function renderLowStock(books) {
+    const tb = document.getElementById('lowStockTable');
+    if (!books.length) {
+      tb.innerHTML = `<tr><td colspan="6">
+        <div class="empty-state"><div class="icon">✅</div>
+        <p>No low stock books. All good!</p></div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = books.map(b => {
+      const pct     = Math.round((b.availableCopies / b.totalCopies) * 100);
+      const urgency = b.availableCopies === 0 ? 'badge-red'
+        : b.availableCopies === 1 ? 'badge-gold' : 'badge-blue';
+      return `<tr>
+        <td>
+          <strong style="color:var(--text)">${b.title || '—'}</strong>
+          ${b.isbn ? `<div style="font-size:.72rem;color:var(--muted)">ISBN: ${b.isbn}</div>` : ''}
+        </td>
+        <td style="color:var(--text2)">${b.author || '—'}</td>
+        <td><span class="badge badge-purple">${b.category || '—'}</span></td>
+        <td>
+          <span class="badge ${urgency}">${b.availableCopies}</span>
+          <div style="margin-top:.3rem;height:4px;background:var(--surface2);
+            border-radius:2px;width:60px;overflow:hidden">
+            <div style="height:100%;width:${pct}%;
+              background:${b.availableCopies === 0 ? 'var(--danger)' :
+                b.availableCopies === 1 ? 'var(--accent)' : 'var(--info)'};
+              border-radius:2px"></div>
+          </div>
+        </td>
+        <td style="color:var(--text2)">${b.totalCopies}</td>
+        <td>
+          <button class="edit-btn" onclick="restockBook(${b.id}, '${b.title?.replace(/'/g,"\\'")}')">
+            + Restock
+          </button>
+          ${b.availableCopies === 0 ? `
+            <button class="delete-btn" style="margin-left:.3rem"
+              onclick="markUnavailable(${b.id})">Mark Unavailable</button>
+          ` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderOverdue(records, now) {
+    const tb = document.getElementById('overdueTable');
+    if (!records.length) {
+      tb.innerHTML = `<tr><td colspan="6">
+        <div class="empty-state"><div class="icon">✅</div>
+        <p>No overdue books right now!</p></div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = records.map(r => {
+      const due      = new Date(r.dueDate);
+      const daysLate = Math.floor((now - due) / 86400000);
+      const fine     = r.fine > 0 ? r.fine : daysLate * 5;
+      return `<tr>
+        <td><strong style="color:var(--text)">${r.bookTitle || '—'}</strong></td>
+        <td style="color:var(--text2)">${r.memberName || '—'}</td>
+        <td style="color:var(--danger)">${formatDate(r.dueDate)}</td>
+        <td>
+          <span class="badge badge-red">${daysLate}d late</span>
+        </td>
+        <td style="color:var(--danger);font-weight:600">₹${fine.toFixed(0)}</td>
+        <td>
+          <button class="return-btn" onclick="markReturned(${r.id})">Mark Returned</button>
+          ${!r.finePaid ? `
+            <button class="borrow-btn" style="margin-left:.3rem"
+              onclick="payFine(${r.id})">Pay Fine</button>
+          ` : `<span class="badge badge-green" style="margin-left:.3rem">Paid</span>`}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderDamaged(books) {
+    const tb = document.getElementById('damagedTable');
+    if (!books.length) {
+      tb.innerHTML = `<tr><td colspan="5">
+        <div class="empty-state"><div class="icon">✅</div>
+        <p>No damaged books reported.</p></div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = books.map(b => `<tr>
+      <td><strong style="color:var(--text)">${b.title || '—'}</strong></td>
+      <td style="color:var(--text2)">${b.author || '—'}</td>
+      <td><span class="badge badge-purple">${b.category || '—'}</span></td>
+      <td style="color:var(--text2)">${b.availableCopies}/${b.totalCopies}</td>
+      <td>
+        <button class="edit-btn" onclick="clearDamage(${b.id})">✓ Mark Fixed</button>
+        <button class="delete-btn" style="margin-left:.3rem"
+          onclick="deleteBook(${b.id})">Remove Book</button>
+      </td>
+    </tr>`).join('');
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tabLowstock').style.display = tab === 'lowstock' ? 'block' : 'none';
+    document.getElementById('tabOverdue').style.display  = tab === 'overdue'  ? 'block' : 'none';
+    document.getElementById('tabDamaged').style.display  = tab === 'damaged'  ? 'block' : 'none';
+  }
+
+  async function restockBook(id, title) {
+    const copies = prompt(`How many copies to add for "${title}"?`, '2');
+    if (!copies || isNaN(copies) || parseInt(copies) < 1) return;
+    try {
+      const book = await apiGet(`/api/books/${id}`);
+      const newTotal = book.totalCopies + parseInt(copies);
+      const newAvail = book.availableCopies + parseInt(copies);
+      await apiPut(`/api/books/${id}`, {
+        ...book,
+        totalCopies: newTotal,
+        availableCopies: newAvail
+      });
+      showToast(`Added ${copies} copies to "${title}"!`);
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function markUnavailable(id) {
+    if (!confirm('Mark this book as temporarily unavailable?')) return;
+    try {
+      await apiPut(`/api/books/${id}/damage`, null);
+      showToast('Book marked as unavailable.');
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function markReturned(recordId) {
+    if (!confirm('Mark this book as returned?')) return;
+    try {
+      await apiPut(`/api/borrow/${recordId}/return`);
+      showToast('Book marked as returned!');
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function payFine(recordId) {
+    if (!confirm('Mark fine as paid?')) return;
+    try {
+      await apiPut(`/api/borrow/${recordId}/pay-fine`);
+      showToast('Fine marked as paid.');
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function clearDamage(id) {
+    try {
+      await apiPut(`/api/books/${id}/damage?damaged=false`);
+      showToast('Book marked as fixed!');
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function deleteBook(id) {
+    if (!confirm('Permanently delete this book?')) return;
+    try {
+      await apiDelete(`/api/books/${id}`);
+      showToast('Book deleted.');
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function runOverdueCheck() {
+    try {
+      await apiPost('/api/dashboard/run-overdue-check', {});
+      showToast('System check completed! Alerts updated.');
+      loadAll();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadAll();
+</script>
+
+<style>
+  .sub-tab {
+    padding: 8px 20px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .87rem;
+    font-weight: 500;
+    transition: all .2s;
+  }
+  .sub-tab:hover { color: var(--purple-pale); background: var(--purple-dim); }
+  .sub-tab.active {
+    background: var(--surface);
+    color: var(--purple-pale);
+    border-color: var(--purple);
+    font-weight: 600;
+  }
+</style>
+
+</body>
+</html>

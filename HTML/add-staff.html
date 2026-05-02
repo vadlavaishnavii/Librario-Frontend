@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Staff — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item active admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none">
+  <span class="nav-icon">🚨</span> Admin Alerts
+</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>Add <span class="accent-text">Staff</span></h1>
+      <p class="subtitle">Create Admin or Librarian accounts directly — no registration needed.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1.5rem;align-items:start">
+
+    <div class="panel">
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;
+        color:var(--text);margin-bottom:1.5rem">Staff Account Details</h3>
+
+      <div style="margin-bottom:1.2rem">
+        <div style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;
+          text-transform:uppercase;margin-bottom:.6rem">ACCOUNT TYPE</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+          <div class="role-card active" id="roleLibrarian" onclick="selectRole('LIBRARIAN')">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem">
+              <div class="role-dot" id="dotLibrarian"></div>
+              <span style="font-weight:600;font-size:.9rem;color:var(--text)">LIBRARIAN</span>
+            </div>
+            <div style="font-size:.75rem;color:var(--muted)">Manages books & members</div>
+          </div>
+          <div class="role-card" id="roleAdmin" onclick="selectRole('ADMIN')">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem">
+              <div class="role-dot" id="dotAdmin" style="background:var(--muted)"></div>
+              <span style="font-weight:600;font-size:.9rem;color:var(--text)">ADMIN</span>
+            </div>
+            <div style="font-size:.75rem;color:var(--muted)">Full system access</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:.75rem">
+        <div>
+          <div style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;
+            text-transform:uppercase;margin-bottom:.4rem">FULL NAME</div>
+          <input type="text" id="staffName" placeholder="e.g. Priya Sharma"
+            style="width:100%;padding:.65rem .9rem;background:var(--surface2);
+            color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);
+            font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s"
+            onfocus="this.style.borderColor='var(--purple)'"
+            onblur="this.style.borderColor='var(--border)'">
+        </div>
+
+        <div>
+          <div style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;
+            text-transform:uppercase;margin-bottom:.4rem">EMAIL ADDRESS</div>
+          <input type="email" id="staffEmail" placeholder="staff@library.com"
+            style="width:100%;padding:.65rem .9rem;background:var(--surface2);
+            color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);
+            font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s"
+            onfocus="this.style.borderColor='var(--purple)'"
+            onblur="this.style.borderColor='var(--border)'">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;
+              text-transform:uppercase;margin-bottom:.4rem">PASSWORD</div>
+            <input type="password" id="staffPassword" placeholder="Min 6 characters"
+              style="width:100%;padding:.65rem .9rem;background:var(--surface2);
+              color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);
+              font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='var(--purple)'"
+              onblur="this.style.borderColor='var(--border)'">
+          </div>
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);letter-spacing:.08em;
+              text-transform:uppercase;margin-bottom:.4rem">CONFIRM PASSWORD</div>
+            <input type="password" id="staffConfirm" placeholder="Re-enter password"
+              style="width:100%;padding:.65rem .9rem;background:var(--surface2);
+              color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);
+              font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s"
+              onfocus="this.style.borderColor='var(--purple)'"
+              onblur="this.style.borderColor='var(--border)'">
+          </div>
+        </div>
+
+        <div id="staffError" style="color:var(--danger);font-size:.82rem;min-height:1rem"></div>
+
+        <button class="add-btn" style="width:100%;justify-content:center;
+          padding:.75rem;font-size:.9rem;margin-top:.25rem" onclick="createStaff()">
+          Create <span id="btnRoleLabel">Librarian</span> Account
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel" id="roleInfoCard" style="margin-bottom:1.25rem;
+        border-color:rgba(91,79,207,0.3)">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;
+          color:var(--purple-pale);text-transform:uppercase;margin-bottom:.75rem"
+          id="roleInfoTitle">LIBRARIAN</div>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:1rem;line-height:1.6"
+          id="roleInfoDesc">
+          Can manage books, issue/return, handle members. Cannot manage subscriptions or create staff.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:.5rem" id="roleInfoPerms"></div>
+      </div>
+
+      <div class="panel">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;
+          color:var(--muted);margin-bottom:1rem">Recently Added Staff</div>
+        <div id="recentStaff">
+          <p style="color:var(--muted);font-size:.82rem">Loading…</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAdmin();
+  setDateBadge();
+
+  let selectedRole = 'LIBRARIAN';
+
+  const roleData = {
+    LIBRARIAN: {
+      title: 'LIBRARIAN',
+      desc:  'Can manage books, issue/return, handle members. Cannot manage subscriptions or create staff.',
+      perms: ['Add, edit, delete books','Issue & return books','Add new members',
+              'Approve user registrations','View all borrow records','Manage reservations']
+    },
+    ADMIN: {
+      title: 'ADMIN',
+      desc:  'Full system access. Can manage all users, staff, subscriptions, and system settings.',
+      perms: ['All Librarian permissions','Create staff accounts','Manage subscriptions',
+              'View system analytics','Configure system settings','Delete any record']
+    }
+  };
+
+  function selectRole(role) {
+    selectedRole = role;
+    document.getElementById('roleLibrarian').classList.toggle('active', role === 'LIBRARIAN');
+    document.getElementById('roleAdmin').classList.toggle('active', role === 'ADMIN');
+    document.getElementById('dotLibrarian').style.background =
+      role === 'LIBRARIAN' ? 'var(--purple-pale)' : 'var(--muted)';
+    document.getElementById('dotAdmin').style.background =
+      role === 'ADMIN' ? 'var(--purple-pale)' : 'var(--muted)';
+    document.getElementById('btnRoleLabel').textContent =
+      role === 'ADMIN' ? 'Admin' : 'Librarian';
+    const d = roleData[role];
+    document.getElementById('roleInfoTitle').textContent = d.title;
+    document.getElementById('roleInfoDesc').textContent  = d.desc;
+    document.getElementById('roleInfoPerms').innerHTML   = d.perms.map(p =>
+      `<div style="display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--text2)">
+        <span style="color:var(--success)">✓</span> ${p}
+      </div>`
+    ).join('');
+  }
+
+  selectRole('LIBRARIAN');
+
+  async function createStaff() {
+    const name     = document.getElementById('staffName').value.trim();
+    const email    = document.getElementById('staffEmail').value.trim();
+    const password = document.getElementById('staffPassword').value;
+    const confirm  = document.getElementById('staffConfirm').value;
+    const errEl    = document.getElementById('staffError');
+    errEl.textContent = '';
+
+    if (!name)                return (errEl.textContent = 'Full name is required.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+                              return (errEl.textContent = 'Invalid email format.');
+    if (password.length < 6)  return (errEl.textContent = 'Password must be at least 6 characters.');
+    if (password !== confirm)  return (errEl.textContent = 'Passwords do not match.');
+
+    try {
+      await apiPost('/api/users/register', { name, email, password, role: selectedRole });
+      showToast(`${selectedRole === 'ADMIN' ? 'Admin' : 'Librarian'} account created successfully!`);
+      document.getElementById('staffName').value     = '';
+      document.getElementById('staffEmail').value    = '';
+      document.getElementById('staffPassword').value = '';
+      document.getElementById('staffConfirm').value  = '';
+      loadRecentStaff();
+    } catch(e) {
+      errEl.textContent = e.message || 'Failed to create account.';
+    }
+  }
+
+  async function loadRecentStaff() {
+    try {
+      const users = await apiGet('/api/users');
+      const staff = users
+        .filter(u => u.role === 'LIBRARIAN' || u.role === 'ADMIN')
+        .slice(-5).reverse();
+      const el = document.getElementById('recentStaff');
+      if (!staff.length) {
+        el.innerHTML = `<p style="color:var(--muted);font-size:.82rem">No staff added yet.</p>`;
+        return;
+      }
+      el.innerHTML = staff.map(u => {
+        const roleClass = u.role === 'ADMIN' ? 'role-admin' : 'role-librarian';
+        return `<div style="display:flex;align-items:center;gap:.75rem;
+          padding:.6rem 0;border-bottom:1px solid var(--border)">
+          <div style="width:32px;height:32px;border-radius:50%;
+            background:var(--purple-dim);border:1px solid rgba(91,79,207,0.3);
+            display:flex;align-items:center;justify-content:center;
+            font-weight:700;font-size:.85rem;color:var(--purple-pale);flex-shrink:0">
+            ${(u.name||'?').charAt(0).toUpperCase()}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:.85rem;font-weight:600;color:var(--text);
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name}</div>
+            <div style="font-size:.75rem;color:var(--muted);
+              white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.email}</div>
+          </div>
+          <span class="sidebar-user-role-badge ${roleClass}">${u.role}</span>
+        </div>`;
+      }).join('');
+    } catch(e) {
+      document.getElementById('recentStaff').innerHTML =
+        `<p style="color:var(--muted);font-size:.82rem">Could not load staff.</p>`;
+    }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadRecentStaff();
+</script>
+
+<style>
+  .role-card {
+    padding: .85rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all .2s;
+    background: var(--surface2);
+  }
+  .role-card:hover { border-color: rgba(91,79,207,0.4); }
+  .role-card.active { border-color: var(--purple); background: var(--purple-dim); }
+  .role-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--purple-pale);
+    flex-shrink: 0;
+  }
+</style>
+
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Catalog — Librario</title>
+    <link rel="icon" href="data:,">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../CSS/dashboard.css">
+    <link rel="stylesheet" href="../CSS/books.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon-box">📚</div>
+        <div>
+            <div class="logo-name">Librario</div>
+            <div class="logo-sub">LIBRARY SYSTEM</div>
+        </div>
+    </div>
+
+    <div class="nav-section-label">MAIN</div>
+    <nav>
+        <a href="dashboard.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🏠</span> Dashboard</a>
+        <a href="books.html" class="nav-item active"><span class="nav-icon">📖</span> Manage Books</a>
+        <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+    </nav>
+
+    <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+    <nav>
+        <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+        <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+        <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+        <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+        <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+        <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+        <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+        <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+    </nav>
+
+    <div class="nav-section-label member-only" style="display:none">MY LIBRARY</div>
+    <nav>
+        <a href="my-books.html" class="nav-item member-only" style="display:none"><span class="nav-icon">📚</span> My Borrowed Books</a>
+        <a href="plans.html" class="nav-item member-only" style="display:none"><span class="nav-icon">⭐</span> Subscription Plans</a>
+        <a href="profile.html" class="nav-item member-only" style="display:none"><span class="nav-icon">👤</span> My Profile</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="dark-mode-row" id="darkModeToggle">
+            <span class="nav-icon">🌙</span>
+            <span>Dark Mode</span>
+            <div class="toggle-pill" id="togglePill"></div>
+        </div>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="header">
+        <div class="header-left">
+            <h1>Book <span class="accent-text">Catalog</span></h1>
+            <p class="subtitle">Browse and manage your library collection.</p>
+        </div>
+        <div class="header-right"><div class="date-badge" id="currentDate"></div></div>
+    </div>
+
+    <div class="books-toolbar">
+        <span id="bookCount" class="book-count-label"></span>
+        <button id="addBookBtn" class="add-btn" style="display:none">+ Add Book</button>
+    </div>
+
+    <!-- Add Book Form -->
+    <div id="bookForm" class="form-card" style="display:none">
+        <h3>Add New Book</h3>
+        <div class="form-grid">
+            <input list="titleList"  id="title"  placeholder="Book Title *">
+            <datalist id="titleList"></datalist>
+            <input list="authorList" id="author" placeholder="Author Name *">
+            <datalist id="authorList"></datalist>
+            <select id="category">
+                <option value="">Select Category</option>
+                <option>Programming</option><option>Fiction</option><option>Science</option>
+                <option>History</option><option>Mathematics</option><option>Technology</option>
+                <option>Self-Help</option><option>Biography</option><option>Other</option>
+            </select>
+            <input id="genre"     placeholder="Genre (e.g. Mystery)">
+            <input id="publisher" placeholder="Publisher">
+            <input id="isbn"      placeholder="ISBN">
+            <input id="copies" type="number" min="1" value="1" placeholder="Total Copies">
+        </div>
+        <div class="form-actions">
+            <button class="btn-save" onclick="saveBook()">Save Book</button>
+            <button class="btn-cancel-form" onclick="document.getElementById('bookForm').style.display='none'">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row">
+        <input id="searchInput" placeholder="🔍 Search by title, author, genre...">
+        <select id="filterAvail">
+            <option value="">All Availability</option>
+            <option value="available">Available</option>
+            <option value="borrowed">Borrowed</option>
+        </select>
+        <select id="filterCat" style="display:none">
+            <option value="">All Categories</option>
+            <option>Programming</option><option>Fiction</option><option>Science</option>
+            <option>History</option><option>Mathematics</option><option>Technology</option>
+            <option>Self-Help</option><option>Biography</option>
+        </select>
+    </div>
+
+    <!-- Category Chips -->
+    <div class="cat-chips">
+        <span class="cat-chip active" data-cat="">All</span>
+        <span class="cat-chip" data-cat="Programming">Programming</span>
+        <span class="cat-chip" data-cat="Fiction">Fiction</span>
+        <span class="cat-chip" data-cat="Science">Science</span>
+        <span class="cat-chip" data-cat="History">History</span>
+        <span class="cat-chip" data-cat="Mathematics">Mathematics</span>
+        <span class="cat-chip" data-cat="Technology">Technology</span>
+        <span class="cat-chip" data-cat="Self-Help">Self-Help</span>
+        <span class="cat-chip" data-cat="Biography">Biography</span>
+        <span class="cat-chip" data-cat="Other">Other</span>
+    </div>
+
+    <div id="bookGrid" class="book-grid"></div>
+</div>
+
+<!-- ── BOOK DETAIL MODAL ── -->
+<div id="bookDetailModal" style="display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.75);z-index:200;align-items:center;
+  justify-content:center;backdrop-filter:blur(4px)">
+  <div style="background:var(--surface);border:1px solid rgba(91,79,207,0.25);
+    border-radius:16px;width:90%;max-width:600px;max-height:90vh;
+    overflow-y:auto;animation:fadeUp .25s ease;position:relative">
+
+    <!-- Close button -->
+    <button onclick="closeBookDetail()" style="position:absolute;top:1rem;right:1rem;
+      width:32px;height:32px;border-radius:50%;border:1px solid var(--border);
+      background:var(--surface2);color:var(--muted);cursor:pointer;
+      font-size:1rem;display:flex;align-items:center;justify-content:center;
+      font-family:inherit;transition:all .2s;z-index:1"
+      onmouseover="this.style.borderColor='var(--danger)';this.style.color='var(--danger)'"
+      onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">✕</button>
+
+    <div style="display:grid;grid-template-columns:180px 1fr;gap:0">
+
+      <!-- Cover -->
+      <div style="background:var(--surface2);border-radius:16px 0 0 16px;
+        display:flex;align-items:center;justify-content:center;
+        min-height:280px;padding:1.5rem;position:relative;overflow:hidden">
+        <div id="detailNoCover" style="font-size:4rem;text-align:center">📖</div>
+        <img id="detailCover" src="" alt="" style="display:none;width:100%;
+          border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4)">
+      </div>
+
+      <!-- Info -->
+      <div style="padding:1.75rem">
+        <div id="detailStatus" style="margin-bottom:.75rem"></div>
+        <h2 id="detailTitle" style="font-family:'Playfair Display',serif;
+          font-size:1.4rem;color:var(--text);margin-bottom:.3rem;line-height:1.3"></h2>
+        <div id="detailAuthor" style="color:var(--muted);font-size:.9rem;margin-bottom:1rem"></div>
+
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem" id="detailTags"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.25rem">
+          <div style="background:var(--surface2);border-radius:8px;padding:.75rem">
+            <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;
+              letter-spacing:.08em;margin-bottom:.3rem">Available</div>
+            <div id="detailAvail" style="font-size:1.3rem;font-weight:700;
+              font-family:'Playfair Display',serif"></div>
+          </div>
+          <div style="background:var(--surface2);border-radius:8px;padding:.75rem">
+            <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;
+              letter-spacing:.08em;margin-bottom:.3rem">Total Copies</div>
+            <div id="detailTotal" style="font-size:1.3rem;font-weight:700;
+              font-family:'Playfair Display',serif;color:var(--purple-pale)"></div>
+          </div>
+          <div style="background:var(--surface2);border-radius:8px;padding:.75rem">
+            <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;
+              letter-spacing:.08em;margin-bottom:.3rem">Publisher</div>
+            <div id="detailPublisher" style="font-size:.88rem;color:var(--text)"></div>
+          </div>
+          <div style="background:var(--surface2);border-radius:8px;padding:.75rem">
+            <div style="font-size:.7rem;color:var(--muted);text-transform:uppercase;
+              letter-spacing:.08em;margin-bottom:.3rem">ISBN</div>
+            <div id="detailIsbn" style="font-size:.88rem;color:var(--text)"></div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap" id="detailActions"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Borrow Modal -->
+<div id="borrowModal">
+    <div class="borrow-modal-box">
+        <h3>Borrow Book</h3>
+        <div class="borrow-modal-fields">
+            <input id="borrowUserEmail" type="email" placeholder="Member Email *">
+            <label>Borrow Date</label>
+            <input id="borrowStart" type="date">
+            <label>Due Date</label>
+            <input id="borrowDue" type="date">
+            <p class="borrow-modal-hint">
+                Standard: 14 days · Premium members: 21 days (auto-adjusted)
+            </p>
+        </div>
+        <div class="borrow-modal-actions">
+            <button class="btn-confirm-borrow" onclick="confirmBorrow()">Confirm Borrow</button>
+            <button class="btn-cancel-borrow"  onclick="closeBorrowModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>Edit Book</h3>
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+            <input id="editTitle"     placeholder="Title">
+            <input id="editAuthor"    placeholder="Author">
+            <select id="editCategory">
+                <option value="">Select Category</option>
+                <option>Programming</option><option>Fiction</option><option>Science</option>
+                <option>History</option><option>Mathematics</option><option>Technology</option>
+                <option>Self-Help</option><option>Biography</option><option>Other</option>
+            </select>
+            <input id="editGenre"     placeholder="Genre">
+            <input id="editPublisher" placeholder="Publisher">
+            <input id="editCopies" type="number" min="1" placeholder="Total Copies">
+        </div>
+        <div class="form-actions">
+            <button class="btn-save"        onclick="saveEditBook()">Update Book</button>
+            <button class="btn-cancel-form" onclick="closeEditModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script src="../JS/Auth.js"></script>
+<script>
+    document.getElementById("currentDate").textContent =
+        new Date().toLocaleDateString("en-US",{weekday:"short",month:"long",day:"numeric"});
+
+    document.getElementById('darkModeToggle').addEventListener('click', function() {
+        document.body.classList.toggle('light-mode');
+        document.getElementById('togglePill').classList.toggle('on');
+        this.querySelector('span:first-child').textContent =
+            document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+    });
+
+    if (isMember()) {
+        document.querySelectorAll('.member-only').forEach(el => el.style.display = 'flex');
+    }
+</script>
+<script src="../JS/book.js"></script>
+
+<script>
+    document.querySelectorAll('.cat-chip').forEach(chip => {
+        chip.addEventListener('click', function () {
+            document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            const cat = this.dataset.cat;
+            const filterCat = document.getElementById('filterCat');
+            if (filterCat) {
+                filterCat.value = cat;
+                filterCat.dispatchEvent(new Event('change'));
+            }
+        });
+    });
+
+    // Close detail modal on backdrop click
+    document.getElementById('bookDetailModal').addEventListener('click', function(e) {
+        if (e.target === this) closeBookDetail();
+    });
+</script>
+
+</body>
+</html>

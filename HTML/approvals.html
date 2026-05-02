@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approvals — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item active admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none">
+  <span class="nav-icon">🚨</span> Admin Alerts
+</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>Member <span class="accent-text">Approvals</span></h1>
+      <p class="subtitle">Review and approve new member registration requests.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="cards" style="grid-template-columns:repeat(4,1fr);margin-bottom:1.5rem">
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Pending</h3>
+      <p id="countPending" style="color:var(--accent)">—</p>
+      <div class="card-badge" style="background:rgba(232,201,122,.12);color:var(--accent)">⏳ Waiting</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Approved Today</h3>
+      <p id="countApproved" style="color:var(--success)">—</p>
+      <div class="card-badge" style="background:rgba(109,184,122,.12);color:var(--success)">✓ Approved</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Total Members</h3>
+      <p id="countTotal">—</p>
+      <div class="card-badge">👥 Registered</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Rejected</h3>
+      <p id="countRejected" style="color:var(--danger)">—</p>
+      <div class="card-badge" style="background:rgba(224,112,112,.12);color:var(--danger)">✕ Rejected</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem">
+    <button class="sub-tab active" onclick="switchTab('pending', this)">⏳ Pending</button>
+    <button class="sub-tab" onclick="switchTab('approved', this)">✓ Approved</button>
+    <button class="sub-tab" onclick="switchTab('all', this)">All Users</button>
+  </div>
+
+  <!-- SEARCH -->
+  <div style="margin-bottom:1.25rem">
+    <input type="text" id="searchInput" placeholder="Search by name or email…"
+      oninput="filterList()"
+      style="width:100%;max-width:400px;padding:.55rem .9rem;
+      background:var(--surface);color:var(--text);
+      border:1px solid var(--border);border-radius:var(--radius-sm);
+      font-family:inherit;font-size:.875rem;outline:none;transition:border-color .2s"
+      onfocus="this.style.borderColor='var(--purple)'"
+      onblur="this.style.borderColor='var(--border)'">
+  </div>
+
+  <!-- PENDING TAB -->
+  <div id="tabPending">
+    <div id="pendingList">
+      <p style="color:var(--muted);font-size:.85rem">Loading…</p>
+    </div>
+  </div>
+
+  <!-- APPROVED TAB -->
+  <div id="tabApproved" style="display:none">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="approvedTable">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ALL TAB -->
+  <div id="tabAll" style="display:none">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th><th>Role</th><th>Joined</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="allTable">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAdmin();
+  setDateBadge();
+
+  let allUsers   = [];
+  let activeTab  = 'pending';
+
+  async function loadUsers() {
+    try {
+      allUsers = await apiGet('/api/users');
+
+      const pending  = allUsers.filter(u => !u.verified && u.role === 'MEMBER');
+      const approved = allUsers.filter(u => u.verified);
+      const rejected = allUsers.filter(u => u.active === false);
+
+      document.getElementById('countPending').textContent  = pending.length;
+      document.getElementById('countApproved').textContent = approved.length;
+      document.getElementById('countTotal').textContent    = allUsers.filter(u => u.role === 'MEMBER').length;
+      document.getElementById('countRejected').textContent = rejected.length;
+
+      renderPending(pending);
+      renderTable('approvedTable', approved);
+      renderTable('allTable', allUsers);
+
+    } catch(e) {
+      document.getElementById('pendingList').innerHTML =
+        `<p style="color:var(--danger)">Failed to load users.</p>`;
+    }
+  }
+
+  function renderPending(users) {
+    const el = document.getElementById('pendingList');
+    if (!users.length) {
+      el.innerHTML = `<div class="empty-state" style="padding:3rem;text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">🎉</div>
+        <p style="color:var(--muted)">No pending approvals. All caught up!</p>
+      </div>`;
+      return;
+    }
+    el.innerHTML = users.map(u => `
+      <div style="display:flex;align-items:center;gap:1rem;
+        padding:1rem 1.25rem;background:var(--surface);
+        border:1px solid var(--border);border-radius:var(--radius);
+        margin-bottom:.75rem;flex-wrap:wrap;transition:border-color .2s"
+        onmouseover="this.style.borderColor='rgba(91,79,207,0.3)'"
+        onmouseout="this.style.borderColor='var(--border)'">
+
+        <!-- Avatar -->
+        <div style="width:44px;height:44px;border-radius:50%;
+          background:var(--purple-dim);border:2px solid rgba(91,79,207,0.3);
+          display:flex;align-items:center;justify-content:center;
+          font-weight:700;font-size:1.1rem;color:var(--purple-pale);flex-shrink:0">
+          ${(u.name||'?').charAt(0).toUpperCase()}
+        </div>
+
+        <!-- Info -->
+        <div style="flex:1;min-width:150px">
+          <div style="font-weight:600;color:var(--text);font-size:.95rem">${u.name || '—'}</div>
+          <div style="font-size:.78rem;color:var(--muted);margin-top:2px">${u.email || '—'}</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:2px">
+            Registered ${u.createdAt ? timeAgo(u.createdAt) : '—'}
+          </div>
+        </div>
+
+        <!-- Role badge -->
+        <span class="sidebar-user-role-badge role-member" style="flex-shrink:0">MEMBER</span>
+
+        <!-- Status badge -->
+        <span class="badge badge-gold" style="flex-shrink:0">PENDING</span>
+
+        <!-- Actions -->
+        <div style="display:flex;gap:.5rem;flex-shrink:0">
+          <button class="add-btn" style="padding:.45rem 1rem;font-size:.82rem;
+            box-shadow:none" onclick="approveUser(${u.id})">
+            ✓ Approve
+          </button>
+          <button class="delete-btn" style="margin-left:0"
+            onclick="rejectUser(${u.id})">
+            ✕ Reject
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderTable(tableId, users) {
+    const tb = document.getElementById(tableId);
+    if (!users.length) {
+      tb.innerHTML = `<tr><td colspan="5"><div class="empty-state">
+        <div class="icon">👤</div><p>No users found.</p>
+      </div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = users.map(u => {
+      const roleClass = u.role === 'ADMIN' ? 'role-admin'
+        : u.role === 'LIBRARIAN' ? 'role-librarian' : 'role-member';
+      const statusClass = u.active === false ? 'badge-red'
+        : u.verified ? 'badge-green' : 'badge-gold';
+      const statusLabel = u.active === false ? 'REJECTED'
+        : u.verified ? 'APPROVED' : 'PENDING';
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.65rem">
+            <div style="width:32px;height:32px;border-radius:50%;
+              background:var(--purple-dim);border:1px solid rgba(91,79,207,0.3);
+              display:flex;align-items:center;justify-content:center;
+              font-weight:700;font-size:.82rem;color:var(--purple-pale);flex-shrink:0">
+              ${(u.name||'?').charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div style="font-weight:600;color:var(--text);font-size:.87rem">${u.name||'—'}</div>
+              <div style="font-size:.73rem;color:var(--muted)">${u.email||'—'}</div>
+            </div>
+          </div>
+        </td>
+        <td><span class="sidebar-user-role-badge ${roleClass}">${u.role}</span></td>
+        <td style="color:var(--muted);font-size:.82rem">${u.createdAt ? formatDate(u.createdAt) : '—'}</td>
+        <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+        <td>
+          ${!u.verified && u.active !== false ? `
+            <button class="add-btn" style="padding:.35rem .8rem;font-size:.78rem;box-shadow:none"
+              onclick="approveUser(${u.id})">✓ Approve</button>
+            <button class="delete-btn" style="margin-left:.3rem"
+              onclick="rejectUser(${u.id})">✕ Reject</button>
+          ` : u.active === false ? `
+            <button class="edit-btn" onclick="restoreUser(${u.id})">Restore</button>
+          ` : `<span style="color:var(--muted);font-size:.78rem">—</span>`}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterList() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    if (activeTab === 'pending') {
+      const pending = allUsers.filter(u => !u.verified && u.role === 'MEMBER' &&
+        (!q || (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)));
+      renderPending(pending);
+    } else if (activeTab === 'approved') {
+      const approved = allUsers.filter(u => u.verified &&
+        (!q || (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)));
+      renderTable('approvedTable', approved);
+    } else {
+      const filtered = allUsers.filter(u =>
+        (!q || (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)));
+      renderTable('allTable', filtered);
+    }
+  }
+
+  function switchTab(tab, btn) {
+    activeTab = tab;
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tabPending').style.display  = tab === 'pending'  ? 'block' : 'none';
+    document.getElementById('tabApproved').style.display = tab === 'approved' ? 'block' : 'none';
+    document.getElementById('tabAll').style.display      = tab === 'all'      ? 'block' : 'none';
+  }
+
+  async function approveUser(id) {
+    try {
+      await apiPut(`/api/users/${id}/toggle`);
+      showToast('Member approved successfully! ✓');
+      loadUsers();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function rejectUser(id) {
+    if (!confirm('Reject this registration? The user will not be able to access the system.')) return;
+    try {
+      await apiPut(`/api/users/${id}/toggle`);
+      showToast('Registration rejected.');
+      loadUsers();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  async function restoreUser(id) {
+    try {
+      await apiPut(`/api/users/${id}/toggle`);
+      showToast('User restored successfully!');
+      loadUsers();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadUsers();
+</script>
+
+<style>
+  .sub-tab {
+    padding: 8px 20px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .87rem;
+    font-weight: 500;
+    transition: all .2s;
+  }
+  .sub-tab:hover { color: var(--purple-pale); background: var(--purple-dim); }
+  .sub-tab.active {
+    background: var(--surface);
+    color: var(--purple-pale);
+    border-color: var(--purple);
+    font-weight: 600;
+  }
+</style>
+
+</body>
+</html>

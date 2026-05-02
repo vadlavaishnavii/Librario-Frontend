@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item active"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🚨</span> Admin Alerts</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+  <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  <a href="reports.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">📊</span> Reports</a>
+  </nav>
+
+  <div class="nav-section-label member-only" style="display:none">MY LIBRARY</div>
+  <nav>
+    <a href="my-books.html" class="nav-item member-only" style="display:none"><span class="nav-icon">📚</span> My Borrowed Books</a>
+    <a href="plans.html" class="nav-item member-only" style="display:none"><span class="nav-icon">⭐</span> Subscription Plans</a>
+    <a href="profile.html" class="nav-item member-only" style="display:none"><span class="nav-icon">👤</span> My Profile</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1 id="greetingText">Good day, <span class="accent-text" id="welcomeName">there</span> 👋</h1>
+      <p class="subtitle">Here's what's happening in your library today.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+<div class="quote-banner">
+  <div class="quote-text-block">
+    <span class="quote-mark">"</span>
+    <p class="quote-text">A library is not a luxury but one of the necessities of life – a sanctuary where knowledge awaits the curious soul, and every spine holds a world yet undiscovered.</p>
+    <p class="quote-attribution">— Henry Ward Beecher &nbsp;·&nbsp; Librario Collection &nbsp;·&nbsp; Est. 2020</p>
+  </div>
+  <div class="quote-stats">
+    <div class="quote-stat">
+      <span class="quote-stat-label">Books in Collection</span>
+    </div>
+    <div class="quote-stat-divider"></div>
+    <div class="quote-stat">
+    </div>
+  </div>
+</div>
+  <div class="cards">
+    <div class="card" style="animation-delay:0s">
+      <div class="card-glow"></div>
+      <h3>Total Books</h3>
+      <p id="totalBooks">—</p>
+      <div class="card-badge">📖 Catalog</div>
+    </div>
+    <div class="card" style="animation-delay:0.1s">
+      <div class="card-glow"></div>
+      <h3>Total Members</h3>
+      <p id="totalMembers">—</p>
+      <div class="card-badge">👥 Registered</div>
+    </div>
+    <div class="card" style="animation-delay:0.2s">
+      <div class="card-glow"></div>
+      <h3>Books Issued</h3>
+      <p id="booksIssued">—</p>
+      <div class="card-badge">🔄 Active</div>
+    </div>
+    <div class="card" style="animation-delay:0.3s">
+      <div class="card-glow"></div>
+      <h3>Overdue</h3>
+      <p id="overdueBooks" style="color:var(--danger)">—</p>
+      <div class="card-badge" style="background:rgba(224,112,112,.12);color:var(--danger)">⚠ Overdue</div>
+    </div>
+    <div class="card" style="animation-delay:0.4s">
+      <div class="card-glow"></div>
+      <h3>Available</h3>
+      <p id="totalAvailable" style="color:var(--success)">—</p>
+      <div class="card-badge" style="background:rgba(109,184,122,.12);color:var(--success)">✓ Ready</div>
+    </div>
+    <div class="card" style="animation-delay:0.5s">
+      <div class="card-glow"></div>
+      <h3>Low Stock</h3>
+      <p id="lowStockBooks" style="color:var(--info)">—</p>
+      <div class="card-badge" style="background:rgba(122,184,224,.12);color:var(--info)">📦 Alert</div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Recent Activity</span>
+        <a href="activity.html" class="panel-link">View all →</a>
+      </div>
+      <div class="activity-list" id="activityList">
+        <p style="color:var(--muted);font-size:.85rem">Loading…</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Issues This Week</span>
+      </div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script src="../JS/dashboard.js"></script>
+<script>
+  requireAdmin();
+  setDateBadge();
+
+  // Greeting
+  const _storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const _firstName  = (_storedUser.name || "there").split(" ")[0];
+  const _hour       = new Date().getHours();
+  const _greeting   = _hour < 12 ? "Good morning" : _hour < 17 ? "Good afternoon" : "Good evening";
+
+  document.getElementById("welcomeName").textContent = _firstName;
+  document.getElementById("greetingText").innerHTML  =
+    `${_greeting}, <span class="accent-text">${_firstName}</span> 👋`;
+
+  // Dark mode toggle
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+</script>
+</body>
+</html>

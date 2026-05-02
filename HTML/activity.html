@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity Log — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none">
+  <span class="nav-icon">🚨</span> Admin Alerts
+</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item active librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>Activity <span class="accent-text">Log</span></h1>
+      <p class="subtitle">Complete history of all library actions.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <select id="filterAction" onchange="filterActivity()">
+      <option value="">All Actions</option>
+      <option value="Added">Added</option>
+      <option value="Borrowed">Borrowed</option>
+      <option value="Returned">Returned</option>
+      <option value="Deleted">Deleted</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Action</th><th>Book</th><th>By</th><th>Time</th></tr>
+      </thead>
+      <tbody id="activityTable">
+        <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireLibrarian();
+  setDateBadge();
+
+  let allActivity = [];
+
+  async function loadActivity() {
+    try {
+      allActivity = await apiGet('/api/activities/all');
+      allActivity.reverse();
+      renderActivity(allActivity);
+    } catch(e) {
+      document.getElementById('activityTable').innerHTML =
+        `<tr><td colspan="4" style="text-align:center;color:var(--danger)">Failed to load activity.</td></tr>`;
+    }
+  }
+
+  function renderActivity(items) {
+    const tb = document.getElementById('activityTable');
+    if (!items.length) {
+      tb.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="icon">🕐</div><p>No activity yet.</p></div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = items.map(a => {
+      const dotClass = a.action === 'Borrowed' ? 'badge-gold'
+        : a.action === 'Returned' ? 'badge-green'
+        : a.action === 'Deleted' ? 'badge-red' : 'badge-blue';
+      return `<tr>
+        <td><span class="badge ${dotClass}">${a.action}</span></td>
+        <td><strong style="color:var(--text)">${a.bookTitle || '—'}</strong></td>
+        <td>${a.memberName || '—'}</td>
+        <td style="color:var(--muted)">${timeAgo(a.timestamp)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterActivity() {
+    const action = document.getElementById('filterAction').value;
+    renderActivity(allActivity.filter(a => !action || a.action === action));
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadActivity();
+</script>
+</body>
+</html>

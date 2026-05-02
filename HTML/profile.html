@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+  </nav>
+
+  <div class="nav-section-label member-only" style="display:none">MY LIBRARY</div>
+  <nav>
+    <a href="my-books.html" class="nav-item member-only" style="display:none"><span class="nav-icon">📚</span> My Borrowed Books</a>
+    <a href="plans.html"    class="nav-item member-only" style="display:none"><span class="nav-icon">⭐</span> Subscription Plans</a>
+    <a href="profile.html"  class="nav-item active member-only" style="display:none"><span class="nav-icon">👤</span> My Profile</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>My <span class="accent-text">Profile</span></h1>
+      <p class="subtitle">Manage your account details.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start">
+
+    <!-- LEFT: Avatar card -->
+    <div class="panel" style="text-align:center;padding:2rem 1rem">
+      <div style="width:80px;height:80px;border-radius:50%;background:var(--accent);
+        display:flex;align-items:center;justify-content:center;
+        font-size:2rem;color:#fff;margin:0 auto 1rem;font-weight:700"
+        id="avatarCircle">?</div>
+      <div style="font-size:1.1rem;font-weight:600;color:var(--text)" id="profileName">—</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-top:4px" id="profileEmail">—</div>
+      <div style="margin-top:0.75rem" id="profileRoleBadge"></div>
+      <div style="margin-top:0.5rem;font-size:.8rem;color:var(--success)">● Account Active</div>
+    </div>
+
+    <!-- RIGHT: Edit form -->
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+        <span style="font-weight:600;color:var(--text)">Personal Information</span>
+        <button class="add-btn" style="font-size:.8rem;padding:6px 16px" onclick="toggleEdit()">✏ Edit Profile</button>
+      </div>
+
+      <div id="viewMode">
+        <div style="margin-bottom:1rem">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">FULL NAME</div>
+          <div style="color:var(--text)" id="viewName">—</div>
+        </div>
+        <div style="margin-bottom:1rem">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">EMAIL ADDRESS</div>
+          <div style="color:var(--text)" id="viewEmail">—</div>
+        </div>
+        <div style="margin-bottom:1rem">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">PHONE</div>
+          <div style="color:var(--text)" id="viewPhone">—</div>
+        </div>
+        <div>
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">MEMBERSHIP PLAN</div>
+          <div style="color:var(--text)" id="viewPlan">—</div>
+        </div>
+      </div>
+
+      <div id="editMode" style="display:none">
+        <div style="display:grid;gap:0.8rem">
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">FULL NAME</div>
+            <input id="editName" style="width:100%;padding:8px 12px;border-radius:8px;
+              border:1px solid var(--border);background:var(--input);color:var(--text);font-family:'DM Sans',sans-serif">
+          </div>
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">PHONE</div>
+            <input id="editPhone" style="width:100%;padding:8px 12px;border-radius:8px;
+              border:1px solid var(--border);background:var(--input);color:var(--text);font-family:'DM Sans',sans-serif">
+          </div>
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">ADDRESS</div>
+            <input id="editAddress" style="width:100%;padding:8px 12px;border-radius:8px;
+              border:1px solid var(--border);background:var(--input);color:var(--text);font-family:'DM Sans',sans-serif">
+          </div>
+          <div style="display:flex;gap:0.8rem;margin-top:0.5rem">
+            <button class="add-btn" style="font-size:.85rem" onclick="saveProfile()">Save Changes</button>
+            <button class="btn-cancel-form" onclick="toggleEdit()">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAuth();
+  setDateBadge();
+
+  let memberData = null;
+
+  async function loadProfile() {
+    const user = getUser();
+    document.getElementById('avatarCircle').textContent = (user.name || '?').charAt(0).toUpperCase();
+    document.getElementById('profileName').textContent  = user.name  || '—';
+    document.getElementById('profileEmail').textContent = user.email || '—';
+    document.getElementById('viewName').textContent     = user.name  || '—';
+    document.getElementById('viewEmail').textContent    = user.email || '—';
+    document.getElementById('editName').value           = user.name  || '';
+
+    const roleClass = { ADMIN:'role-admin', LIBRARIAN:'role-librarian', MEMBER:'role-member' }[user.role] || 'role-member';
+    document.getElementById('profileRoleBadge').innerHTML =
+      `<span class="sidebar-user-role-badge ${roleClass}">${user.role}</span>`;
+
+    try {
+      memberData = await apiGet(`/api/members/by-user/${user.id}`);
+      if (memberData) {
+        document.getElementById('viewPhone').textContent   = memberData.phone   || '—';
+        document.getElementById('viewPlan').textContent    = memberData.plan    || 'STANDARD';
+        document.getElementById('editPhone').value         = memberData.phone   || '';
+        document.getElementById('editAddress').value       = memberData.address || '';
+      }
+    } catch(e) {
+      document.getElementById('viewPhone').textContent = '—';
+      document.getElementById('viewPlan').textContent  = '—';
+    }
+  }
+
+  function toggleEdit() {
+    const viewMode = document.getElementById('viewMode');
+    const editMode = document.getElementById('editMode');
+    const isEditing = editMode.style.display === 'block';
+    viewMode.style.display = isEditing ? 'block' : 'none';
+    editMode.style.display = isEditing ? 'none'  : 'block';
+  }
+
+  async function saveProfile() {
+    const phone   = document.getElementById('editPhone').value.trim();
+    const address = document.getElementById('editAddress').value.trim();
+    try {
+      if (memberData) {
+        await apiPut(`/api/members/${memberData.id}`, {
+          phone, address,
+          plan:   memberData.plan,
+          status: memberData.status
+        });
+      }
+      showToast('Profile updated!');
+      toggleEdit();
+      loadProfile();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadProfile();
+</script>
+</body>
+</html>

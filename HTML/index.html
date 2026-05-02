@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Librario — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--accent:#8b5e3c;--accent2:#c4874a;--accent-lt:rgba(139,94,60,0.08);--bg:#f4f6fa;--surface:#fff;--border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.14);--text:#1a1410;--text2:#2e2318;--muted:#7a7065;--muted2:#b0a89e;--green:#1e8a5e;--danger:#c0392b;--sidebar:#1c1812}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;-webkit-font-smoothing:antialiased}
+.auth-shell{display:grid;grid-template-columns:1fr 1fr;max-width:860px;width:100%;min-height:540px;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(28,24,18,0.14)}
+.auth-left{background:var(--sidebar);padding:3rem 2.5rem;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-left::before{content:'';position:absolute;top:-80px;right:-60px;width:280px;height:280px;background:radial-gradient(circle,rgba(196,135,74,0.12) 0%,transparent 70%);border-radius:50%}
+.auth-left::after{content:'';position:absolute;bottom:-60px;left:-40px;width:220px;height:220px;background:radial-gradient(circle,rgba(139,94,60,0.09) 0%,transparent 70%);border-radius:50%}
+.brand{position:relative;z-index:1}
+.brand-logo{display:flex;align-items:center;gap:.65rem;margin-bottom:2rem}
+.brand-icon{width:38px;height:38px;background:var(--accent2);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.brand-name{font-family:'Playfair Display',serif;font-size:1.45rem;color:#f0e8dc;font-weight:700}
+.brand-tagline{font-family:'Playfair Display',serif;font-size:1.6rem;color:#f0e8dc;line-height:1.28;font-weight:700;margin-bottom:.75rem}
+.brand-tagline em{font-style:italic;color:var(--accent2)}
+.brand-desc{font-size:.82rem;color:rgba(255,255,255,.38);line-height:1.7;font-weight:300}
+.brand-features{position:relative;z-index:1}
+.feat{display:flex;align-items:center;gap:.55rem;font-size:.78rem;color:rgba(255,255,255,.42);margin-bottom:.4rem}
+.feat-dot{width:5px;height:5px;border-radius:50%;background:var(--accent2);flex-shrink:0}
+.role-strip{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.25rem;position:relative;z-index:1}
+.role-pill{padding:.28rem .75rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.rp-admin{background:rgba(192,57,43,.18);color:#e07070;border:1px solid rgba(192,57,43,.3)}
+.rp-lib{background:rgba(37,99,168,.18);color:#7aaae0;border:1px solid rgba(37,99,168,.3)}
+.rp-mem{background:rgba(30,138,94,.18);color:#5abe8c;border:1px solid rgba(30,138,94,.3)}
+.auth-right{background:var(--surface);padding:2.5rem 2.75rem;display:flex;flex-direction:column;justify-content:center}
+.auth-right h2{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--text);font-weight:700;margin-bottom:.25rem}
+.auth-sub{font-size:.82rem;color:var(--muted);margin-bottom:1rem}
+.tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:1.2rem}
+.tab-btn{padding:.45rem 1.1rem;font-size:.84rem;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .18s}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-pane{display:none;flex-direction:column;gap:.75rem}
+.tab-pane.active{display:flex}
+.ig{display:flex;flex-direction:column;gap:.3rem}
+.ig label{font-size:.74rem;font-weight:600;color:var(--text2)}
+input{padding:.6rem .88rem;border:1.5px solid var(--border2);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.875rem;color:var(--text);background:var(--surface);outline:none;transition:border-color .18s,box-shadow .18s;width:100%}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-lt)}
+input::placeholder{color:var(--muted2)}
+.btn-primary{padding:.65rem;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:600;cursor:pointer;transition:background .18s,transform .18s;width:100%;box-shadow:0 2px 8px rgba(139,94,60,0.22)}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.err{font-size:.78rem;color:var(--danger);min-height:1rem}
+.flink{font-size:.78rem;color:var(--accent);cursor:pointer;text-decoration:none;background:none;border:none;font-family:'DM Sans',sans-serif}
+.flink:hover{text-decoration:underline}
+.role-info{background:#fef9f5;border:1px solid rgba(139,94,60,.15);border-radius:8px;padding:.65rem .9rem;font-size:.77rem;color:var(--muted);line-height:1.65}
+.role-info strong{color:var(--accent);font-weight:600}
+.divider{border:none;border-top:1px solid var(--border);margin:.25rem 0}
+/* Role chips */
+.role-chips-wrap{display:flex;gap:.5rem;margin-bottom:.25rem}
+.role-chip{padding:.35rem .85rem;border-radius:20px;font-size:.78rem;font-weight:600;cursor:pointer;border:1.5px solid var(--border2);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .18s}
+.role-chip.active-admin{background:rgba(192,57,43,.12);color:#c0392b;border-color:rgba(192,57,43,.4)}
+.role-chip.active-lib{background:rgba(37,99,168,.12);color:#2563a8;border-color:rgba(37,99,168,.4)}
+.role-chip.active-mem{background:rgba(30,138,94,.12);color:#1e8a5e;border-color:rgba(30,138,94,.4)}
+@media(max-width:640px){.auth-shell{grid-template-columns:1fr}.auth-left{display:none}.auth-right{border-radius:18px}}
+</style>
+</head>
+<body>
+<div class="auth-shell">
+  <div class="auth-left">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-icon">📚</div>
+        <div class="brand-name">Librario</div>
+      </div>
+      <div class="brand-tagline">Your library,<br><em>beautifully</em> managed.</div>
+      <div class="brand-desc">Track books, manage members, issue and return — all in one place.</div>
+    </div>
+    <div>
+      <div class="brand-features">
+        <div class="feat"><div class="feat-dot"></div>Complete book catalog management</div>
+        <div class="feat"><div class="feat-dot"></div>Member management and plans</div>
+        <div class="feat"><div class="feat-dot"></div>Smart borrow, return and renewals</div>
+        <div class="feat"><div class="feat-dot"></div>Automated fine tracking</div>
+        <div class="feat"><div class="feat-dot"></div>Role-based access for all users</div>
+      </div>
+      <div class="role-strip">
+        <span class="role-pill rp-admin">Admin</span>
+        <span class="role-pill rp-lib">Librarian</span>
+        <span class="role-pill rp-mem">Member</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <h2>Welcome back</h2>
+    <p class="auth-sub">Sign in to your Librario account</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login',this)">Sign In</button>
+      <button class="tab-btn" onclick="switchTab('register',this)">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="tab-pane active" id="loginPane">
+      <!-- Role selector -->
+      <div class="ig">
+        <label>Sign in as</label>
+        <div class="role-chips-wrap">
+          <button class="role-chip active-admin" id="chip-ADMIN" onclick="selectRole('ADMIN')">Admin</button>
+          <button class="role-chip" id="chip-LIBRARIAN" onclick="selectRole('LIBRARIAN')">Librarian</button>
+          <button class="role-chip" id="chip-MEMBER" onclick="selectRole('MEMBER')">Member</button>
+        </div>
+      </div>
+      <div class="ig"><label>Email address</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+      <div class="ig">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••">
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="flink" onclick="switchTab('forgot',null)">Forgot password?</button>
+      </div>
+      <div id="loginError" class="err"></div>
+      <button class="btn-primary" id="loginBtn" onclick="handleLogin()">Sign In as Admin</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="tab-pane" id="registerPane">
+      <div class="role-info">
+        Public registration creates a <strong>Member</strong> account only.<br>
+        Librarian &amp; Admin accounts are created by the Admin.
+      </div>
+      <div class="ig"><label>Full name</label><input type="text" id="regName" placeholder="Your full name"></div>
+      <div class="ig"><label>Email address</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+      <div class="ig"><label>Password</label><input type="password" id="regPassword" placeholder="Min. 6 characters"></div>
+      <div class="ig"><label>Confirm password</label><input type="password" id="regConfirm" placeholder="Repeat password"></div>
+      <div id="regError" class="err"></div>
+      <button class="btn-primary" onclick="handleRegister()">Create Member Account</button>
+    </div>
+
+    <!-- FORGOT -->
+    <div class="tab-pane" id="forgotPane">
+      <div class="ig"><label>Email address</label><input type="email" id="forgotEmail" placeholder="you@example.com"></div>
+      <div id="forgotMsg" class="err"></div>
+      <button class="btn-primary" onclick="handleForgot()">Send Reset Token</button>
+      <hr class="divider">
+      <div class="ig"><label>Reset Token (from email)</label><input type="text" id="resetToken" placeholder="Paste token here"></div>
+      <div class="ig"><label>New Password</label><input type="password" id="resetNewPwd" placeholder="Min. 6 characters"></div>
+      <button class="btn-primary" onclick="handleReset()">Reset Password</button>
+      <button class="flink" onclick="switchTab('login',null)" style="margin-top:.25rem">← Back to sign in</button>
+    </div>
+  </div>
+</div>
+
+<script src="../JS/api.js"></script>
+<script>
+  // Redirect if already logged in
+ // if (localStorage.getItem('user')) window.location.href = 'dashboard.html';
+
+  // Init chatbot
+  initChatbot();
+
+  let selectedRole = 'ADMIN';
+
+  function selectRole(role) {
+    selectedRole = role;
+    // Reset all chips
+    ['ADMIN','LIBRARIAN','MEMBER'].forEach(r => {
+      const chip = document.getElementById('chip-' + r);
+      chip.className = 'role-chip';
+    });
+    // Activate selected
+    const activeClass = role === 'ADMIN' ? 'active-admin'
+      : role === 'LIBRARIAN' ? 'active-lib' : 'active-mem';
+    document.getElementById('chip-' + role).classList.add(activeClass);
+    // Update button text
+    document.getElementById('loginBtn').textContent =
+      'Sign In as ' + (role === 'ADMIN' ? 'Admin' : role === 'LIBRARIAN' ? 'Librarian' : 'Member');
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tab + 'Pane').classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pwd   = document.getElementById('loginPassword').value;
+    const err   = document.getElementById('loginError');
+    err.textContent = '';
+    if (!email || !pwd) { err.textContent = 'Please fill in all fields.'; return; }
+    try {
+      const r = await fetch('http://localhost:8080/api/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pwd })
+      });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        throw new Error(e?.message || 'Invalid email or password');
+      }
+      const data = await r.json();
+
+      // Verify role matches selected
+      if (data.role !== selectedRole) {
+        err.textContent = `This account is a ${data.role}. Please select the correct role.`;
+        return;
+      }
+
+      localStorage.setItem('user', JSON.stringify({
+        id:    data.id,
+        name:  data.name,
+        email: data.email,
+        role:  data.role,
+        token: data.token
+      }));
+
+      // Redirect based on role
+      if (data.role === 'MEMBER') {
+        window.location.href = 'my-books.html';
+      } else {
+        window.location.href = 'dashboard.html';
+      }
+    } catch(e) { err.textContent = e.message; }
+  }
+
+  async function handleRegister() {
+    const name  = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pwd   = document.getElementById('regPassword').value;
+    const conf  = document.getElementById('regConfirm').value;
+    const err   = document.getElementById('regError');
+    err.textContent = '';
+    if (!name || !email || !pwd) { err.textContent = 'All fields required.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Invalid email.'; return; }
+    if (pwd.length < 6) { err.textContent = 'Password min 6 characters.'; return; }
+    if (pwd !== conf)   { err.textContent = 'Passwords do not match.'; return; }
+    try {
+      const r = await fetch('http://localhost:8080/api/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password: pwd, role: 'MEMBER' })
+      });
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        throw new Error(e?.message || 'Registration failed');
+      }
+      const data = await r.json();
+      localStorage.setItem('user', JSON.stringify({
+        id:    data.id,
+        name:  data.name,
+        email: data.email,
+        role:  data.role,
+        token: data.token
+      }));
+      window.location.href = 'my-books.html';
+    } catch(e) { err.textContent = e.message; }
+  }
+
+  async function handleForgot() {
+    const email = document.getElementById('forgotEmail').value.trim();
+    const msg   = document.getElementById('forgotMsg');
+    msg.textContent = '';
+    if (!email) { msg.textContent = 'Enter your email.'; return; }
+    try {
+      await fetch('http://localhost:8080/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      msg.style.color = '#1e8a5e';
+      msg.textContent = 'Token sent! Check your email.';
+    } catch { msg.textContent = 'Could not send email.'; }
+  }
+
+  async function handleReset() {
+    const token  = document.getElementById('resetToken').value.trim();
+    const newPwd = document.getElementById('resetNewPwd').value;
+    const msg    = document.getElementById('forgotMsg');
+    if (!token || !newPwd) { msg.textContent = 'Enter token and new password.'; return; }
+    try {
+      const r = await fetch('http://localhost:8080/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, newPassword: newPwd })
+      });
+      if (!r.ok) throw new Error('Invalid or expired token');
+      msg.style.color = '#1e8a5e';
+      msg.textContent = 'Password reset! Sign in now.';
+      setTimeout(() => switchTab('login', document.querySelector('.tab-btn')), 1500);
+    } catch(e) {
+      msg.style.color = '#c0392b';
+      msg.textContent = e.message;
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('loginPane').classList.contains('active')) handleLogin();
+      else if (document.getElementById('registerPane').classList.contains('active')) handleRegister();
+    }
+  });
+</script>
+</body>
+</html>

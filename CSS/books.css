@@ -1,0 +1,394 @@
+book.css
+/* ── Toolbar ──────────────────────────────────────────────────────────────── */
+.books-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.book-count-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: .82rem;
+    color: #888;
+}
+
+/* ── Book Grid ────────────────────────────────────────────────────────────── */
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+}
+
+/* ── Filter Row ───────────────────────────────────────────────────────────── */
+.filter-row {
+    display: flex;
+    gap: .75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    align-items: center;
+}
+
+.filter-row input,
+.filter-row select {
+    background: #1e2535;
+    border: 1px solid #2a3448;
+    border-radius: 8px;
+    color: #e8e8e8;
+    padding: .55rem 1rem;
+    font-size: .85rem;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.filter-row input { width: 220px; }
+
+/* ── Book Card ────────────────────────────────────────────────────────────── */
+.book-card {
+    display: flex;
+    flex-direction: column;
+    background: #151b2a;
+    border: 1px solid #1e2a3d;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
+}
+
+/* ── Book Cover ───────────────────────────────────────────────────────────── */
+.book-cover {
+    position: relative;
+    height: 200px;
+    background: #0f1420;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.book-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-cover {
+    font-size: 3rem;
+    opacity: .3;
+}
+
+/* ── Book Status Badge ────────────────────────────────────────────────────── */
+.book-status {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: .2rem .65rem;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.status-available {
+    background: rgba(90, 190, 140, .15);
+    color: #5abe8c;
+    border: 1px solid rgba(90, 190, 140, .3);
+}
+
+.status-borrowed {
+    background: rgba(212, 160, 90, .15);
+    color: #d4a05a;
+    border: 1px solid rgba(212, 160, 90, .3);
+}
+
+/* ── Book Info ────────────────────────────────────────────────────────────── */
+.book-info {
+    padding: 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+
+.book-title {
+    font-family: 'Playfair Display', serif;
+    font-size: .95rem;
+    color: #e8e8e8;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.book-author { font-size: .8rem; color: #8892a4; }
+
+.book-category {
+    display: inline-block;
+    font-size: .72rem;
+    background: rgba(212, 160, 90, .1);
+    color: #d4a05a;
+    border: 1px solid rgba(212, 160, 90, .25);
+    border-radius: 20px;
+    padding: .15rem .6rem;
+    margin-top: .1rem;
+}
+
+.book-copies {
+    font-size: .78rem;
+    margin-top: .25rem;
+    font-weight: 600;
+}
+
+/* ── Book Actions ─────────────────────────────────────────────────────────── */
+.book-actions {
+    display: flex;
+    gap: .5rem;
+    margin-top: auto;
+    padding-top: .75rem;
+}
+
+.btn-borrow {
+    flex: 1;
+    padding: .45rem;
+    background: rgba(90, 190, 140, .12);
+    color: #5abe8c;
+    border: 1px solid rgba(90, 190, 140, .3);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .8rem;
+    font-family: 'DM Sans', sans-serif;
+    transition: background .2s;
+}
+
+.btn-borrow:hover { background: rgba(90, 190, 140, .25); }
+.btn-borrow:disabled { opacity: .4; cursor: not-allowed; }
+
+
+.btn-edit {
+    padding: .45rem .6rem;
+    background: rgba(100, 160, 255, .1);
+    color: #64a0ff;
+    border: 1px solid rgba(100, 160, 255, .25);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .8rem;
+    transition: background .2s;
+}
+
+.btn-edit:hover { background: rgba(100, 160, 255, .2); }
+
+.btn-delete {
+    padding: .45rem .6rem;
+    background: rgba(224, 92, 92, .1);
+    color: #e05c5c;
+    border: 1px solid rgba(224, 92, 92, .25);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .8rem;
+    transition: background .2s;
+}
+
+.btn-delete:hover { background: rgba(224, 92, 92, .2); }
+
+/* ── Add Book Form ────────────────────────────────────────────────────────── */
+.form-card {
+    background: #151b2a;
+    border: 1px solid #1e2a3d;
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-card h3 {
+    font-family: 'Playfair Display', serif;
+    color: #e8e8e8;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+}
+
+.form-grid input,
+.form-grid select {
+    background: #0f1420;
+    border: 1px solid #2a3448;
+    border-radius: 8px;
+    color: #e8e8e8;
+    padding: .65rem 1rem;
+    font-size: .88rem;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-grid input:focus { border-color: rgba(212, 160, 90, .5); }
+
+.form-actions {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1rem;
+}
+
+.btn-save {
+    padding: .6rem 1.5rem;
+    background: linear-gradient(135deg, #d4a05a, #c47a30);
+    color: #0a0c14;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    transition: opacity .2s;
+}
+
+.btn-save:hover { opacity: .85; }
+
+.btn-cancel-form {
+    padding: .6rem 1.2rem;
+    background: transparent;
+    color: #888;
+    border: 1px solid #2a3448;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+}
+
+/* ── Edit Modal ───────────────────────────────────────────────────────────── */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .75);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay[style*="flex"] { display: flex; }
+
+.modal-box {
+    background: #151b2a;
+    border: 1px solid #2a3448;
+    border-radius: 16px;
+    padding: 2rem;
+    width: 500px;
+    max-width: 90vw;
+}
+
+.modal-box h3 {
+    font-family: 'Playfair Display', serif;
+    color: #e8e8e8;
+    margin-bottom: 1.25rem;
+}
+
+/* ── Borrow Modal ─────────────────────────────────────────────────────────── */
+#borrowModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .75);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+#borrowModal.open { display: flex; }
+
+.borrow-modal-box {
+    background: #151b2a;
+    border: 1px solid #2a3448;
+    border-radius: 16px;
+    padding: 2rem;
+    width: 420px;
+    max-width: 90vw;
+}
+
+.borrow-modal-box h3 {
+    font-family: 'Playfair Display', serif;
+    color: #e8e8e8;
+    margin-bottom: 1.25rem;
+    font-size: 1.2rem;
+}
+
+.borrow-modal-fields {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.borrow-modal-fields label {
+    font-size: .8rem;
+    color: #888;
+    margin-bottom: -.4rem;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.borrow-modal-fields input {
+    background: #0f1420;
+    border: 1px solid #2a3448;
+    border-radius: 8px;
+    color: #e8e8e8;
+    padding: .65rem 1rem;
+    font-size: .88rem;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.borrow-modal-fields input:focus { border-color: rgba(90, 190, 140, .5); }
+
+.borrow-modal-hint {
+    font-size: .78rem;
+    color: #555;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: -.25rem;
+}
+
+.borrow-modal-actions {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1.25rem;
+}
+
+.btn-confirm-borrow {
+    flex: 1;
+    padding: .6rem;
+    background: linear-gradient(135deg, #5abe8c, #3a9e6c);
+    color: #fff;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    transition: opacity .2s;
+}
+
+.btn-confirm-borrow:hover { opacity: .85; }
+
+.btn-cancel-borrow {
+    padding: .6rem 1.2rem;
+    background: transparent;
+    color: #888;
+    border: 1px solid #2a3448;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    transition: border-color .2s;
+}
+
+.btn-cancel-borrow:hover {
+    border-color: #4a5568;
+    color: #aaa;
+}

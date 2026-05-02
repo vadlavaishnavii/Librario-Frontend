@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Members — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+    <a href="members.html" class="nav-item active admin-only" style="display:none"><span class="nav-icon">👥</span> Members</a>
+  </nav>
+
+  <div class="nav-section-label admin-only" style="display:none">ADMIN</div>
+  <nav>
+    <a href="add-staff.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🧑‍💼</span> Add Staff</a>
+    <a href="users.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">👤</span> Users</a>
+    <a href="subscriptions.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">💳</span> Subscriptions</a>
+    <a href="approvals.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">✅</span> Approvals</a>
+    <a href="admin-alerts.html" class="nav-item admin-only" style="display:none"><span class="nav-icon">🚨</span> Admin Alerts</a>
+    <a href="books.html" class="nav-item admin-only" style="display:none" id="addBookNav"><span class="nav-icon">➕</span> Add Book</a>
+    <a href="members.html" class="nav-item admin-only" style="display:none" id="addMemberNav"><span class="nav-icon">👤</span> Add Member</a>
+    <a href="issued.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🔄</span> Borrow Management</a>
+    <a href="activity.html" class="nav-item librarian-only" style="display:none"><span class="nav-icon">🕐</span> Activity</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>Member <span class="accent-text">Management</span></h1>
+      <p class="subtitle">View and manage library members.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <div id="librarianControls" style="display:none;margin-bottom:1rem">
+    <button class="add-btn" onclick="openAddMemberModal()">+ Add Member</button>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by name or email…" oninput="filterMembers()">
+    <select id="filterPlan" onchange="filterMembers()">
+      <option value="">All Plans</option>
+      <option value="STANDARD">Standard</option>
+      <option value="PREMIUM">Premium</option>
+    </select>
+    <select id="filterStatus" onchange="filterMembers()">
+      <option value="">All Status</option>
+      <option value="ACTIVE">Active</option>
+      <option value="SUSPENDED">Suspended</option>
+      <option value="EXPIRED">Expired</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Email</th><th>Phone</th>
+          <th>Plan</th><th>Status</th><th>Expiry</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="memberTable">
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ADD/EDIT MEMBER MODAL -->
+<div class="modal-overlay" id="memberModal">
+  <div class="modal" style="max-width:480px;width:95%">
+    <h3 id="memberModalTitle">Add Member</h3>
+    <input type="hidden" id="editMemberId">
+
+    <!-- NEW ACCOUNT FIELDS (shown only when adding) -->
+    <div id="newAccountFields">
+      <div style="background:rgba(91,79,207,0.08);border:1px solid rgba(91,79,207,0.2);
+        border-radius:8px;padding:.75rem 1rem;margin-bottom:.75rem;
+        font-size:.8rem;color:var(--purple-pale)">
+        👤 A new user account will be created and credentials emailed automatically.
+      </div>
+      <input type="text"     id="memberName"            placeholder="Full Name *">
+      <input type="email"    id="memberEmail"           placeholder="Email Address *">
+      <input type="password" id="memberPassword"        placeholder="Set Password *"
+        style="font-family:monospace">
+      <input type="password" id="memberPasswordConfirm" placeholder="Confirm Password *"
+        style="font-family:monospace">
+      <select id="memberRole">
+        <option value="MEMBER">Member</option>
+        <option value="LIBRARIAN">Librarian</option>
+        <option value="ADMIN">Admin</option>
+      </select>
+      <hr style="border-color:var(--border);margin:.5rem 0">
+    </div>
+
+    <!-- EXISTING FIELDS -->
+    <input type="text" id="memberPhone"   placeholder="Phone Number">
+    <input type="text" id="memberAddress" placeholder="Address">
+    <select id="memberPlan">
+      <option value="STANDARD">Standard Plan — ₹199/month</option>
+      <option value="PREMIUM">Premium Plan — ₹399/month</option>
+    </select>
+    <select id="memberStatus" style="display:none">
+      <option value="ACTIVE">Active</option>
+      <option value="SUSPENDED">Suspended</option>
+      <option value="EXPIRED">Expired</option>
+    </select>
+    <input type="date" id="memberExpiry">
+
+    <!-- EMAIL PREVIEW -->
+    <div id="emailPreview" style="display:none;background:rgba(109,184,122,0.08);
+      border:1px solid rgba(109,184,122,0.2);border-radius:8px;
+      padding:.6rem 1rem;font-size:.78rem;color:var(--success);margin-top:.25rem">
+      ✅ Credentials will be sent to: <span id="previewEmail" style="font-weight:600"></span>
+    </div>
+
+    <div class="modal-btns" style="margin-top:1rem">
+      <button class="btn-secondary" onclick="closeModal('memberModal')">Cancel</button>
+      <button class="btn-primary" id="saveMemberBtn" onclick="saveMember()">
+        💾 Save &amp; Send Credentials
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- BORROW HISTORY MODAL -->
+<div class="modal-overlay" id="historyModal">
+  <div class="modal" style="max-width:680px;width:95%">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+      <div>
+        <h3 style="margin:0" id="historyMemberName">Borrow History</h3>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:3px" id="historyMemberEmail"></div>
+      </div>
+      <button onclick="closeModal('historyModal')"
+        style="width:30px;height:30px;border-radius:50%;border:1px solid var(--border);
+        background:var(--surface2);color:var(--muted);cursor:pointer;font-size:.9rem;
+        display:flex;align-items:center;justify-content:center;font-family:inherit">✕</button>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.25rem">
+      <div style="background:var(--surface2);border-radius:8px;padding:.75rem;text-align:center">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.3rem">TOTAL BORROWED</div>
+        <div id="hStatTotal" style="font-size:1.4rem;font-weight:700;color:var(--purple-pale);
+          font-family:'Playfair Display',serif">—</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:.75rem;text-align:center">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.3rem">CURRENTLY ACTIVE</div>
+        <div id="hStatActive" style="font-size:1.4rem;font-weight:700;color:var(--success);
+          font-family:'Playfair Display',serif">—</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:.75rem;text-align:center">
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:.3rem">TOTAL FINES</div>
+        <div id="hStatFines" style="font-size:1.4rem;font-weight:700;color:var(--danger);
+          font-family:'Playfair Display',serif">—</div>
+      </div>
+    </div>
+
+    <!-- History table -->
+    <div style="max-height:340px;overflow-y:auto;border-radius:8px;border:1px solid var(--border)">
+      <table style="margin:0">
+        <thead>
+          <tr>
+            <th>Book</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th>
+          </tr>
+        </thead>
+        <tbody id="historyTable">
+          <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAdmin();
+  setDateBadge();
+
+  let allMembers = [];
+  if (isLibrarian()) document.getElementById('librarianControls').style.display = 'block';
+
+  async function loadMembers() {
+    try {
+      allMembers = await apiGet('/api/members');
+      renderMembers(allMembers);
+    } catch(e) {
+      document.getElementById('memberTable').innerHTML =
+        `<tr><td colspan="7" style="text-align:center;color:var(--danger)">Failed to load members.</td></tr>`;
+    }
+  }
+
+  function renderMembers(members) {
+    const tb = document.getElementById('memberTable');
+    if (!members.length) {
+      tb.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+        <div class="icon">👥</div><p>No members found.</p>
+      </div></td></tr>`;
+      return;
+    }
+    tb.innerHTML = members.map(m => {
+      const u = m.user || {};
+      const statusClass = m.status === 'ACTIVE' ? 'badge-green'
+        : m.status === 'SUSPENDED' ? 'badge-red' : 'badge-gold';
+      const planClass = m.plan === 'PREMIUM' ? 'badge-gold' : 'badge-blue';
+      return `<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:.65rem">
+            <div style="width:32px;height:32px;border-radius:50%;
+              background:var(--purple-dim);border:1px solid rgba(91,79,207,0.3);
+              display:flex;align-items:center;justify-content:center;
+              font-weight:700;font-size:.82rem;color:var(--purple-pale);flex-shrink:0">
+              ${(u.name||'?').charAt(0).toUpperCase()}
+            </div>
+            <strong style="color:var(--text)">${u.name || '—'}</strong>
+          </div>
+        </td>
+        <td>${u.email || '—'}</td>
+        <td>${m.phone || '—'}</td>
+        <td><span class="badge ${planClass}">${m.plan || 'STANDARD'}</span></td>
+        <td><span class="badge ${statusClass}">${m.status || 'ACTIVE'}</span></td>
+        <td>${formatDate(m.expiryDate)}</td>
+        <td>
+          <button class="edit-btn"
+            onclick="openHistory(${m.id},'${(u.name||'').replace(/'/g,"\\'")}','${(u.email||'').replace(/'/g,"\\'")}')">
+            📋 History
+          </button>
+          ${isLibrarian() ? `
+            <button class="edit-btn" style="margin-left:.3rem"
+              onclick="openEditMemberModal(${m.id})">Edit</button>
+            <button class="delete-btn" onclick="deleteMember(${m.id})">Delete</button>
+          ` : ''}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterMembers() {
+    const q      = document.getElementById('searchInput').value.toLowerCase();
+    const plan   = document.getElementById('filterPlan').value;
+    const status = document.getElementById('filterStatus').value;
+    renderMembers(allMembers.filter(m => {
+      const u = m.user || {};
+      return (!q || (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q))
+          && (!plan   || m.plan   === plan)
+          && (!status || m.status === status);
+    }));
+  }
+
+  // ── Borrow History ────────────────────────────────────────────────────────
+  async function openHistory(memberId, name, email) {
+    document.getElementById('historyMemberName').textContent  = `${name}'s Borrow History`;
+    document.getElementById('historyMemberEmail').textContent = email;
+    document.getElementById('hStatTotal').textContent  = '—';
+    document.getElementById('hStatActive').textContent = '—';
+    document.getElementById('hStatFines').textContent  = '—';
+    document.getElementById('historyTable').innerHTML  =
+      `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:1.5rem">Loading…</td></tr>`;
+    document.getElementById('historyModal').classList.add('open');
+
+    try {
+      const records = await apiGet(`/api/borrow/member/${memberId}`);
+      const now     = new Date();
+      const active  = records.filter(r => r.status === 'BORROWED' || r.status === 'RENEWED');
+      const fines   = records.reduce((sum, r) => sum + (r.fine || 0), 0);
+
+      document.getElementById('hStatTotal').textContent  = records.length;
+      document.getElementById('hStatActive').textContent = active.length;
+      document.getElementById('hStatFines').textContent  = `₹${fines.toFixed(0)}`;
+
+      const tb = document.getElementById('historyTable');
+      if (!records.length) {
+        tb.innerHTML = `<tr><td colspan="6"
+          style="text-align:center;color:var(--muted);padding:1.5rem">
+          No borrow history yet.</td></tr>`;
+        return;
+      }
+
+      tb.innerHTML = records.slice().reverse().map(r => {
+        const isOverdue   = r.status === 'BORROWED' && new Date(r.dueDate) < now;
+        const statusClass = isOverdue         ? 'badge-red'
+          : r.status === 'RETURNED'           ? 'badge-green'
+          : r.status === 'RENEWED'            ? 'badge-blue' : 'badge-gold';
+        const displayStatus = isOverdue ? 'OVERDUE' : r.status;
+        return `<tr class="${isOverdue ? 'overdue' : ''}">
+          <td><strong style="color:var(--text);font-size:.85rem">${r.bookTitle || '—'}</strong></td>
+          <td style="font-size:.82rem">${formatDate(r.borrowedAt)}</td>
+          <td style="font-size:.82rem;color:${isOverdue?'var(--danger)':'var(--text2)'}">
+            ${formatDate(r.dueDate)}</td>
+          <td style="font-size:.82rem">${r.returnedAt ? formatDate(r.returnedAt) : '—'}</td>
+          <td><span class="badge ${statusClass}" style="font-size:.68rem">${displayStatus}</span></td>
+          <td style="font-size:.82rem">
+            ${r.fine > 0
+              ? `<span style="color:var(--danger);font-weight:600">₹${r.fine.toFixed(0)}</span>
+                 ${r.finePaid
+                   ? ' <span class="badge badge-green" style="font-size:.65rem">Paid</span>'
+                   : ''}`
+              : '—'}
+          </td>
+        </tr>`;
+      }).join('');
+
+    } catch(e) {
+      document.getElementById('historyTable').innerHTML =
+        `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:1.5rem">
+          Failed to load history.</td></tr>`;
+    }
+  }
+
+  // ── Add Member Modal ──────────────────────────────────────────────────────
+  function openAddMemberModal() {
+    document.getElementById('editMemberId').value = '';
+    document.getElementById('memberModalTitle').textContent = 'Add Member';
+    document.getElementById('newAccountFields').style.display = 'block';
+    document.getElementById('saveMemberBtn').textContent = '💾 Save & Send Credentials';
+
+    // Clear all fields
+    ['memberName','memberEmail','memberPassword','memberPasswordConfirm',
+     'memberPhone','memberAddress'].forEach(id =>
+      document.getElementById(id).value = '');
+    document.getElementById('memberRole').value   = 'MEMBER';
+    document.getElementById('memberPlan').value   = 'STANDARD';
+    document.getElementById('memberStatus').style.display = 'none';
+    document.getElementById('memberExpiry').value = '';
+    document.getElementById('emailPreview').style.display = 'none';
+
+    // Show email preview live as admin types
+    document.getElementById('memberEmail').oninput = function() {
+      const preview = document.getElementById('emailPreview');
+      const span    = document.getElementById('previewEmail');
+      if (this.value.trim()) {
+        preview.style.display = 'block';
+        span.textContent = this.value.trim();
+      } else {
+        preview.style.display = 'none';
+      }
+    };
+
+    document.getElementById('memberModal').classList.add('open');
+  }
+
+  // ── Edit Member Modal ─────────────────────────────────────────────────────
+  function openEditMemberModal(id) {
+    const m = allMembers.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('editMemberId').value  = id;
+    document.getElementById('memberModalTitle').textContent = 'Edit Member';
+    document.getElementById('newAccountFields').style.display = 'none';
+    document.getElementById('saveMemberBtn').textContent = '💾 Save Changes';
+
+    document.getElementById('memberPhone').value   = m.phone   || '';
+    document.getElementById('memberAddress').value = m.address || '';
+    document.getElementById('memberPlan').value    = m.plan    || 'STANDARD';
+    document.getElementById('memberStatus').value  = m.status  || 'ACTIVE';
+    document.getElementById('memberStatus').style.display = 'block';
+    document.getElementById('memberExpiry').value  =
+      m.expiryDate ? m.expiryDate.substring(0,10) : '';
+    document.getElementById('emailPreview').style.display = 'none';
+
+    document.getElementById('memberModal').classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // ── Save Member ───────────────────────────────────────────────────────────
+  async function saveMember() {
+    const editId  = document.getElementById('editMemberId').value;
+    const phone   = document.getElementById('memberPhone').value.trim();
+    const address = document.getElementById('memberAddress').value.trim();
+    const plan    = document.getElementById('memberPlan').value;
+    const status  = document.getElementById('memberStatus').value;
+    const expiry  = document.getElementById('memberExpiry').value;
+    const btn     = document.getElementById('saveMemberBtn');
+
+    try {
+      if (editId) {
+        // ── EDIT existing member ──────────────────────────────────────────
+        await apiPut(`/api/members/${editId}`,
+          { phone, address, plan, status, expiryDate: expiry || null });
+        showToast('Member updated successfully!');
+
+      } else {
+        // ── ADD new member — create account + send credentials email ──────
+        const name     = document.getElementById('memberName').value.trim();
+        const email    = document.getElementById('memberEmail').value.trim();
+        const password = document.getElementById('memberPassword').value;
+        const confirm  = document.getElementById('memberPasswordConfirm').value;
+        const role     = document.getElementById('memberRole').value;
+
+        // Validations
+        if (!name) {
+          showToast('Full name is required.', 'error'); return;
+        }
+        if (!email) {
+          showToast('Email address is required.', 'error'); return;
+        }
+        if (!email.includes('@')) {
+          showToast('Please enter a valid email address.', 'error'); return;
+        }
+        if (!password) {
+          showToast('Password is required.', 'error'); return;
+        }
+        if (password.length < 6) {
+          showToast('Password must be at least 6 characters.', 'error'); return;
+        }
+        if (password !== confirm) {
+          showToast('Passwords do not match.', 'error'); return;
+        }
+
+        // Disable button while saving
+        btn.disabled    = true;
+        btn.textContent = '⏳ Creating account…';
+
+        await apiPost('/api/members/create-with-account', {
+          name, email, password,
+          phone, address, role, plan,
+          expiryDate: expiry || null
+        });
+
+        showToast(`✅ Account created! Credentials sent to ${email}`);
+      }
+
+      closeModal('memberModal');
+      loadMembers();
+
+    } catch(e) {
+      showToast(e.message || 'Something went wrong.', 'error');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = editId ? '💾 Save Changes' : '💾 Save & Send Credentials';
+    }
+  }
+
+  // ── Delete Member ─────────────────────────────────────────────────────────
+  async function deleteMember(id) {
+    if (!confirm('Remove this member?')) return;
+    try {
+      await apiDelete(`/api/members/${id}`);
+      showToast('Member removed.');
+      loadMembers();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadMembers();
+</script>
+</body>
+</html>

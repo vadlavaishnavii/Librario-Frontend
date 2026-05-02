@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Borrowed Books — Librario</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/dashboard.css">
+  <style>
+    .tab-btn {
+      padding: 8px 20px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem;
+      transition: all .2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-box">📚</div>
+    <div>
+      <div class="logo-name">Librario</div>
+      <div class="logo-sub">LIBRARY SYSTEM</div>
+    </div>
+  </div>
+
+  <div class="nav-section-label">MAIN</div>
+  <nav>
+    <a href="books.html" class="nav-item"><span class="nav-icon">📖</span> Manage Books</a>
+  </nav>
+
+  <div class="nav-section-label member-only" style="display:none">MY LIBRARY</div>
+  <nav>
+    <a href="my-books.html" class="nav-item active member-only" style="display:none"><span class="nav-icon">📚</span> My Borrowed Books</a>
+    <a href="plans.html"    class="nav-item member-only" style="display:none"><span class="nav-icon">⭐</span> Subscription Plans</a>
+    <a href="profile.html"  class="nav-item member-only" style="display:none"><span class="nav-icon">👤</span> My Profile</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="dark-mode-row" id="darkModeToggle">
+      <span class="nav-icon">🌙</span>
+      <span>Dark Mode</span>
+      <div class="toggle-pill" id="togglePill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+  <div class="header">
+    <div class="header-left">
+      <h1>My <span class="accent-text">Borrowed Books</span></h1>
+      <p class="subtitle">Track your active borrows and return deadlines.</p>
+    </div>
+    <div class="header-right">
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+  </div>
+
+  <!-- STAT CARDS -->
+  <div class="cards" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Currently Borrowed</h3>
+      <p id="countBorrowed">—</p>
+      <div class="card-badge">🔄 Active</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Overdue Books</h3>
+      <p id="countOverdue" style="color:var(--danger)">—</p>
+      <div class="card-badge" style="background:rgba(224,112,112,.12);color:var(--danger)">⚠ Overdue</div>
+    </div>
+    <div class="card">
+      <div class="card-glow"></div>
+      <h3>Total Returned</h3>
+      <p id="countReturned" style="color:var(--success)">—</p>
+      <div class="card-badge" style="background:rgba(109,184,122,.12);color:var(--success)">✓ Returned</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div style="display:flex;gap:0.5rem;margin-bottom:1.2rem;flex-wrap:wrap">
+    <button class="tab-btn active" onclick="switchTab('active', this)">Active</button>
+    <button class="tab-btn" onclick="switchTab('history', this)">History</button>
+  </div>
+
+  <!-- ACTIVE BORROWS -->
+  <div id="tabActive">
+    <div id="activeList">
+      <p style="color:var(--muted);font-size:.85rem">Loading…</p>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tabHistory" style="display:none">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Book</th><th>Borrowed On</th><th>Returned On</th><th>Fine</th>
+          </tr>
+        </thead>
+        <tbody id="historyTable">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- OVERDUE WARNING -->
+  <div id="overdueWarning" style="display:none;margin-top:1rem;padding:1rem 1.2rem;
+    background:rgba(224,112,112,.1);border:1px solid var(--danger);border-radius:10px;
+    color:var(--danger);font-size:.88rem">
+    ⚠ You have overdue books! Fine is ₹5 per day per book after due date. Please return them as soon as possible.
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="../JS/api.js"></script>
+<script>
+  requireAuth();
+  setDateBadge();
+
+  let allRecords = [];
+
+  async function loadMyBooks() {
+    const user = getUser();
+    try {
+      // ── Step 1: get member record ──
+      let member = null;
+      try {
+        member = await apiGet(`/api/members/by-user/${user.id}`);
+      } catch(e) { /* member not found */ }
+
+      if (!member) { showNoMember(); return; }
+
+      // ── Step 2: try fetching by member.id first ──
+      allRecords = await apiGet(`/api/borrow/member/${member.id}`).catch(() => []);
+
+      // ── Step 3: fallback — if empty, try by userId (old records) ──
+      if (!allRecords || allRecords.length === 0) {
+        const byUserId = await apiGet(`/api/borrow/member/${user.id}`).catch(() => []);
+        if (byUserId && byUserId.length > 0) {
+          allRecords = byUserId;
+        }
+      }
+
+      if (!allRecords) allRecords = [];
+
+      const now      = new Date();
+      const active   = allRecords.filter(r => r.status === 'BORROWED' || r.status === 'RENEWED');
+      const returned = allRecords.filter(r => r.status === 'RETURNED');
+      const overdue  = active.filter(r => new Date(r.dueDate) < now);
+
+      document.getElementById('countBorrowed').textContent = active.length;
+      document.getElementById('countOverdue').textContent  = overdue.length;
+      document.getElementById('countReturned').textContent = returned.length;
+
+      if (overdue.length > 0) {
+        document.getElementById('overdueWarning').style.display = 'block';
+      }
+
+      renderActive(active);
+      renderHistory(returned);
+
+    } catch(e) {
+      document.getElementById('activeList').innerHTML =
+        `<p style="color:var(--danger)">Could not load your books. ${e.message}</p>`;
+    }
+  }
+
+  function renderActive(records) {
+    const el = document.getElementById('activeList');
+    if (!records.length) {
+      el.innerHTML = `<div class="empty-state" style="padding:2rem;text-align:center">
+        <div style="font-size:2rem">📭</div>
+        <p style="color:var(--muted);margin-top:0.5rem">You have no active borrows.</p>
+        <a href="books.html" style="color:var(--accent);font-size:.9rem">Browse books →</a>
+      </div>`;
+      return;
+    }
+    const now = new Date();
+    el.innerHTML = records.map(r => {
+      const due       = new Date(r.dueDate);
+      const isOverdue = due < now;
+      const daysLate  = isOverdue ? Math.floor((now - due) / 86400000) : 0;
+      const fine      = r.fine > 0 ? r.fine.toFixed(2) : (daysLate * 5).toFixed(2);
+
+      return `<div class="panel" style="margin-bottom:1rem;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap">
+        <div style="width:48px;height:64px;background:var(--card);border-radius:6px;
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1.6rem;flex-shrink:0">📖</div>
+        <div style="flex:1;min-width:180px">
+          <div style="font-weight:600;color:var(--text);font-size:1rem">${r.bookTitle || '—'}</div>
+          <div style="font-size:.82rem;color:var(--muted);margin-top:2px">
+            BORROWED ON <strong>${formatDate(r.borrowedAt)}</strong> &nbsp;·&nbsp;
+            DUE DATE <strong style="color:${isOverdue ? 'var(--danger)' : 'var(--text)'}">
+              ${formatDate(r.dueDate)}${isOverdue ? ` (${daysLate}d late)` : ''}
+            </strong>
+          </div>
+          <div style="font-size:.82rem;color:var(--muted);margin-top:2px">
+            STATUS <span class="badge ${isOverdue ? 'badge-red' : 'badge-gold'}">${isOverdue ? 'OVERDUE' : r.status}</span>
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          ${isOverdue ? `<div style="color:var(--danger);font-weight:600;font-size:.9rem">₹${fine} accruing</div>` : ''}
+          ${r.fine > 0 && !r.finePaid ? `
+            <button class="add-btn" style="margin-top:0.4rem;font-size:.8rem;padding:6px 14px"
+              onclick="payFine(${r.id})">Pay Fine</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderHistory(records) {
+    const tb = document.getElementById('historyTable');
+    if (!records.length) {
+      tb.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem">No history yet.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = records.map(r => `<tr>
+      <td><strong style="color:var(--text)">${r.bookTitle || '—'}</strong></td>
+      <td>${formatDate(r.borrowedAt)}</td>
+      <td>${formatDate(r.returnedAt)}</td>
+      <td>${r.fine > 0 ? `<span class="badge badge-red">₹${r.fine.toFixed(2)}</span>` : '—'}</td>
+    </tr>`).join('');
+  }
+
+  function showNoMember() {
+    document.getElementById('countBorrowed').textContent = '0';
+    document.getElementById('countOverdue').textContent  = '0';
+    document.getElementById('countReturned').textContent = '0';
+    document.getElementById('activeList').innerHTML =
+      `<div class="empty-state" style="padding:2rem;text-align:center">
+        <div style="font-size:2rem">📭</div>
+        <p style="color:var(--muted);margin-top:0.5rem">You have no active borrows.</p>
+        <a href="books.html" style="color:var(--accent);font-size:.9rem">Browse books →</a>
+      </div>`;
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tabActive').style.display  = tab === 'active'  ? 'block' : 'none';
+    document.getElementById('tabHistory').style.display = tab === 'history' ? 'block' : 'none';
+  }
+
+  async function payFine(recordId) {
+    if (!confirm('Mark fine as paid?')) return;
+    try {
+      await apiPut(`/api/borrow/${recordId}/pay-fine`);
+      showToast('Fine marked as paid.');
+      loadMyBooks();
+    } catch(e) { showToast(e.message, 'error'); }
+  }
+
+  // Dark mode
+  document.getElementById('darkModeToggle').addEventListener('click', function() {
+    document.body.classList.toggle('light-mode');
+    document.getElementById('togglePill').classList.toggle('on');
+    this.querySelector('span:first-child').textContent =
+      document.body.classList.contains('light-mode') ? '☀️' : '🌙';
+  });
+
+  loadMyBooks();
+</script>
+</body>
+</html>
