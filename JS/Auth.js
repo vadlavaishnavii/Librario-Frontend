@@ -17,7 +17,7 @@ if (registerForm) {
         if (password !== confirm)
             return (err.innerText = "Passwords do not match.");
 
-        fetch("http://localhost:8080/api/users/register", {
+        fetch(BASE + "/api/users/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, email, password, role })
@@ -41,7 +41,7 @@ if (loginForm) {
         const err      = document.getElementById("loginError");
         if (err) err.innerText = "";
 
-        fetch("http://localhost:8080/api/users/login", {
+        fetch(BASE + "/api/users/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password })
@@ -64,14 +64,14 @@ if (loginForm) {
 // ── Redirect based on actual role from backend ────────────────────────────
 function redirectByRole(role) {
     if (role === "ADMIN" || role === "LIBRARIAN") {
-        window.location.href = "/librario-frontend/HTML/dashboard.html";
+        window.location.href = "dashboard.html";
     } else {
         // MEMBER goes to books page for now (we'll build member dashboard later)
-        window.location.href = "/librario-frontend/HTML/books.html";
+        window.location.href = "books.html";
     }
 }
 
 function logout() {
     localStorage.removeItem("user");
-    window.location.href = "/librario-frontend/HTML/landing.html";
+    window.location.href = "landing.html";
 }

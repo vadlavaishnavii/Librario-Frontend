@@ -503,7 +503,7 @@
 </main>
 
 <script>
-  const API = 'http://localhost:8080/api';
+  const API = (window.LIBRARIO_API_BASE_URL || 'http://localhost:8080').replace(/\/$/, '') + '/api';
   const token = localStorage.getItem('token');
   const headers = { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
 

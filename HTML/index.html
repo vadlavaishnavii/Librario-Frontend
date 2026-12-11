@@ -185,7 +185,7 @@ input::placeholder{color:var(--muted2)}
     err.textContent = '';
     if (!email || !pwd) { err.textContent = 'Please fill in all fields.'; return; }
     try {
-      const r = await fetch('http://localhost:8080/api/users/login', {
+      const r = await fetch(BASE + '/api/users/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password: pwd })
@@ -231,7 +231,7 @@ input::placeholder{color:var(--muted2)}
     if (pwd.length < 6) { err.textContent = 'Password min 6 characters.'; return; }
     if (pwd !== conf)   { err.textContent = 'Passwords do not match.'; return; }
     try {
-      const r = await fetch('http://localhost:8080/api/users/register', {
+      const r = await fetch(BASE + '/api/users/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password: pwd, role: 'MEMBER' })
@@ -258,7 +258,7 @@ input::placeholder{color:var(--muted2)}
     msg.textContent = '';
     if (!email) { msg.textContent = 'Enter your email.'; return; }
     try {
-      await fetch('http://localhost:8080/api/auth/forgot-password', {
+      await fetch(BASE + '/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
@@ -274,7 +274,7 @@ input::placeholder{color:var(--muted2)}
     const msg    = document.getElementById('forgotMsg');
     if (!token || !newPwd) { msg.textContent = 'Enter token and new password.'; return; }
     try {
-      const r = await fetch('http://localhost:8080/api/auth/reset-password', {
+      const r = await fetch(BASE + '/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, newPassword: newPwd })

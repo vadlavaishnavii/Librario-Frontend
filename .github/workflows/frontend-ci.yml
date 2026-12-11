@@ -1,0 +1,29 @@
+name: Frontend checks
+
+on:
+  push:
+    branches: [main, cts-readiness]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate JavaScript syntax
+        run: |
+          for file in JS/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
