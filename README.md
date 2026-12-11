@@ -18,15 +18,19 @@ Browser-based frontend for the Librario Library Management System.
 1. Clone or download this repository.
 2. Open the repository in Visual Studio Code.
 3. Start a local static web server (for example, the Live Server extension).
-4. Open the landing page at `HTML/landing.html`.
+4. Open `HTML/landing.html` through Live Server (for example, `http://127.0.0.1:5500/HTML/landing.html`).
 5. Start the backend separately using its setup instructions:
    https://github.com/vadlavaishnavii/Librario-Backend
 
-The current frontend API helper and authentication scripts use `http://localhost:8080`. The backend must therefore be running locally on that address for API-backed features.
+The frontend defaults to the backend at `http://localhost:8080`. Set `window.LIBRARIO_API_BASE_URL` before loading the page scripts when using a different backend URL, or update the default in `JS/api.js`. Keep the value as the backend origin only (for example, `https://your-api.example.com`); the frontend appends API paths itself.
 
 ## Main pages and scripts
 
 The repository keeps page markup, styles and browser scripts in separate `HTML`, `CSS` and `JS` directories. Refer to those directories for the current implementation.
+
+## Continuous integration
+
+GitHub Actions checks JavaScript syntax with Node.js 20 on pushes to the working branches and pull requests targeting the default branch.
 
 ## Security and deployment
 
