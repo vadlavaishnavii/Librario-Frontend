@@ -97,15 +97,7 @@
         <h2 class="auth-title">Create account</h2>
         <p class="auth-subtitle">Join Librario and start managing your library</p>
 
-        <!-- ROLE SELECTOR -->
-        <div class="role-selector">
-          <p class="role-label">Register as</p>
-          <div class="role-chips">
-            <span class="chip" data-role="ADMIN">Admin</span>
-            <span class="chip" data-role="LIBRARIAN">Librarian</span>
-            <span class="chip active" data-role="MEMBER">Member</span>
-          </div>
-        </div>
+        <p class="auth-subtitle">Create a member account to access the library.</p>
 
         <form id="registerForm">
 
@@ -161,19 +153,9 @@
   <script src="../JS/api.js"></script>
   <script src="../JS/Auth.js"></script>
   <script>
-    // Role chip selection
-    const chips = document.querySelectorAll('.chip[data-role]');
-    const roleInput = document.getElementById('role');
+    // Public registration always creates a MEMBER account.
     const roleLabel = document.getElementById('roleLabel');
-
-    chips.forEach(chip => {
-      chip.addEventListener('click', function() {
-        chips.forEach(c => c.classList.remove('active'));
-        this.classList.add('active');
-        roleInput.value = this.dataset.role;
-        roleLabel.textContent = this.textContent;
-      });
-    });
+    if (roleLabel) roleLabel.textContent = 'Member';
 
     // Password toggles
     document.getElementById('pwToggle1').addEventListener('click', function() {
