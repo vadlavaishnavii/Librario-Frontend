@@ -1,7 +1,7 @@
 // ─────────────────────────────────────────
 //  api.js  –  Librario shared JS utilities
 // ─────────────────────────────────────────
-const BASE = "http://localhost:8080";
+const BASE = (window.LIBRARIO_API_BASE_URL || "http://localhost:8080").replace(/\/$/, "");
 
 // ── Storage helpers ───────────────────────
 function getUser()  { return JSON.parse(localStorage.getItem("user") || "{}"); }
